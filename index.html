@@ -103,6 +103,7 @@ body.patrol #patrolBadge{display:block}
 .camrow .f{display:grid;gap:4px}
 .camrow .b{display:flex;gap:4px}
 .camrow .b button{padding:0 8px;min-height:32px}
+.camrow.off{opacity:.55}
 .lab{display:flex;justify-content:space-between;color:#bbb}
 .hint{color:#888;font-size:17px;margin-top:4px}
 
@@ -206,7 +207,7 @@ body.patrol #patrolBadge{display:block}
 <script>
 {
 /* ---------- data ---------- */
-const BUILTIN={"updated":"2026-12-15T09:50:00Z","note":"YouTube cameras: 'channel' + 'match' are used by the hourly auto-finder to keep 'id' pointing at the channel's current live stream.","cities":[{"name":"London","tz":"Europe/London","cams":[{"name":"NOTTING HILL GATE, W11","type":"yt","id":"PG_o_ENLQVQ","channel":"@NottingHillGateCam","match":"Notting Hill","channelId":"UC4-aIBtpNAPqEcMhAyFN6iQ"},{"name":"ABBEY ROAD CROSSING, NW8","type":"yt","id":"zMCea32gpmg","channel":"@earthcam","match":"Abbey Road","channelId":"UC6qrG3W8SMK0jior2olka3g"},{"name":"LONDON BRIDGE & GOLDEN HINDE, SE1","type":"yt","id":"P-NlDyi02LM","channel":"@BeachLifeCams","match":"London Bridge"},{"name":"TOWER BRIDGE, SE1","type":"yt","id":"83sCcioKwWk","channel":"@BeachLifeCams","match":"Tower Bridge"}]},{"name":"Chelsea","tz":"Europe/London","cams":[{"name":"CHELSEA EMBANKMENT / ALBERT BRIDGE, SW3","type":"tfl","tfl":"00001.06549"},{"name":"CHELSEA EMBANKMENT / ROYAL HOSPITAL RD, SW3","type":"tfl","tfl":"00001.06500"},{"name":"BATTERSEA BRIDGE / CHEYNE WALK, SW10","type":"tfl","tfl":"00001.06551"},{"name":"KING'S ROAD / TADEMA RD, SW10","type":"tfl","tfl":"00001.06584"}]},{"name":"West Ham","tz":"Europe/London","cams":[{"name":"HIGH ST / RICK ROBERTS WAY, E15 (LONDON STADIUM)","type":"tfl","tfl":"00001.02145"},{"name":"BARKING RD / GREEN ST, E13 (UPTON PARK)","type":"tfl","tfl":"00001.02315"},{"name":"STRATFORD BROADWAY / GT EASTERN RD, E15","type":"tfl","tfl":"00001.02150"},{"name":"MANOR RD / NEW PLAISTOW RD, E15","type":"tfl","tfl":"00001.02331"}]},{"name":"Manchester","tz":"Europe/London","cams":[{"name":"DEANSGATE, MANCHESTER CITY CENTRE","type":"yt","id":"l-FmPD8_xGI","channel":"@manchesterukwebcams4303","match":"Manchester","channelId":"UCYDixE4-I_sFX3T2he11ZcA"}]},{"name":"Tokyo","tz":"Asia/Tokyo","cams":[{"name":"SHIBUYA SCRAMBLE CROSSING, SHIBUYA","type":"yt","id":"dfVK7ld38Ys","channel":"@FNNnewsCH","match":"渋谷"},{"name":"CENTER GAI (ABC-MART), SHIBUYA","type":"yt","id":"3behx6F6A_U","channel":"@shibuyatelevision","match":"センター街"},{"name":"KABUKICHO, SHINJUKU","type":"yt","id":"DjdUEyjx8GM","channel":"@kabukicho-1","match":"歌舞伎町"},{"name":"OGADO CROSSING, SHINJUKU","type":"yt","id":"6dp-bvQ7RWo","channel":"@livetokyoshinjukulivech5482","match":"大ガード"}]},{"name":"New York","tz":"America/New_York","cams":[{"name":"TIMES SQUARE NORTH, MANHATTAN","type":"yt","id":"ZxCeWQ3Lcig","channel":"@earthcam","match":"Times Square North","channelId":"UC6qrG3W8SMK0jior2olka3g"},{"name":"TIMES SQUARE CROSSROADS, MANHATTAN","type":"yt","id":"KHy_n-EMWY8","channel":"@earthcam","match":"Times Square Crossroads","channelId":"UC6qrG3W8SMK0jior2olka3g"},{"name":"HERALD SQUARE, 34TH ST & BROADWAY","type":"yt","id":"hWcg3CuCEYA","channel":"@earthcam","match":"Herald Square","channelId":"UC6qrG3W8SMK0jior2olka3g"},{"name":"WEST VILLAGE, MANHATTAN","type":"yt","id":"CDEONENucM8","channel":"@nycphotog2006","match":"West Village","channelId":"UCqpgolcBzFC_JKGDvm8dfNw"}]}]};
+const BUILTIN={"updated":"2026-12-15T10:05:00Z","note":"YouTube cameras: 'channel' + 'match' are used by the hourly auto-finder to keep 'id' pointing at the channel's current live stream. Cities with hidden:true are tracked but not shown as city buttons.","cities":[{"name":"London","tz":"Europe/London","cams":[{"name":"NOTTING HILL GATE, W11","type":"yt","id":"PG_o_ENLQVQ","channel":"@NottingHillGateCam","match":"Notting Hill","channelId":"UC4-aIBtpNAPqEcMhAyFN6iQ"},{"name":"ABBEY ROAD CROSSING, NW8","type":"yt","id":"zMCea32gpmg","channel":"@earthcam","match":"Abbey Road","channelId":"UC6qrG3W8SMK0jior2olka3g"},{"name":"LONDON BRIDGE & GOLDEN HINDE, SE1","type":"yt","id":"P-NlDyi02LM","channel":"@BeachLifeCams","match":"London Bridge"},{"name":"TOWER BRIDGE, SE1","type":"yt","id":"83sCcioKwWk","channel":"@BeachLifeCams","match":"Tower Bridge"}]},{"name":"Las Vegas","tz":"America/Los_Angeles","cams":[{"name":"FREMONT STREET (CAMERA 2), DOWNTOWN","type":"yt","id":"uaIhqF1hz0I","channel":"@JustinClouse","match":"CAMERA 2"},{"name":"FREMONT STREET EXPERIENCE, DOWNTOWN","type":"yt","id":"ZvYvZLfPatQ","channel":"@JustinClouse","match":"24/7 LIVE CAM"},{"name":"LAS VEGAS STRIP","type":"yt","id":"i_zHnBgVPeQ","channel":"@LVsphere","match":"Strip"},{"name":"AERIE VIEW, LAS VEGAS","type":"yt","id":"TKFGGr8UpaU","channel":"@AESignage","match":"Aerie"}]},{"name":"Amsterdam","tz":"Europe/Amsterdam","cams":[{"name":"DAM SQUARE (DE DAM)","type":"yt","id":"Gd9d4q6WvUY","channel":"@Now4Rent","match":"De Dam"},{"name":"DAMRAK / BEURSPLEIN","type":"yt","id":"43qH0tDA6lM","channel":"@WebCamNL_LIVE2","match":"damrak"},{"name":"CENTRAL STATION ROOFTOP VIEW","type":"yt","id":"9Pm6Ji6tm7s","channel":"@moevenpickamsterdam","match":"Central Station"},{"name":"STATIONSEILAND, CENTRAL STATION","type":"yt","id":"1phWWCgzXgM","channel":"@Bouwwebcam","match":"Stationseiland"}]},{"name":"Tokyo","tz":"Asia/Tokyo","cams":[{"name":"SHIBUYA SCRAMBLE CROSSING, SHIBUYA","type":"yt","id":"dfVK7ld38Ys","channel":"@FNNnewsCH","match":"渋谷"},{"name":"CENTER GAI (ABC-MART), SHIBUYA","type":"yt","id":"3behx6F6A_U","channel":"@shibuyatelevision","match":"センター街"},{"name":"KABUKICHO, SHINJUKU","type":"yt","id":"DjdUEyjx8GM","channel":"@kabukicho-1","match":"歌舞伎町"},{"name":"OGADO CROSSING, SHINJUKU","type":"yt","id":"6dp-bvQ7RWo","channel":"@livetokyoshinjukulivech5482","match":"大ガード"}]},{"name":"New York","tz":"America/New_York","cams":[{"name":"TIMES SQUARE NORTH, MANHATTAN","type":"yt","id":"ZxCeWQ3Lcig","channel":"@earthcam","match":"Times Square North","channelId":"UC6qrG3W8SMK0jior2olka3g"},{"name":"TIMES SQUARE CROSSROADS, MANHATTAN","type":"yt","id":"KHy_n-EMWY8","channel":"@earthcam","match":"Times Square Crossroads","channelId":"UC6qrG3W8SMK0jior2olka3g"},{"name":"HERALD SQUARE, 34TH ST & BROADWAY","type":"yt","id":"hWcg3CuCEYA","channel":"@earthcam","match":"Herald Square","channelId":"UC6qrG3W8SMK0jior2olka3g"},{"name":"WEST VILLAGE, MANHATTAN","type":"yt","id":"CDEONENucM8","channel":"@nycphotog2006","match":"West Village","channelId":"UCqpgolcBzFC_JKGDvm8dfNw"}]},{"name":"Manchester","tz":"Europe/London","cams":[{"name":"DEANSGATE, MANCHESTER CITY CENTRE","type":"yt","id":"l-FmPD8_xGI","channel":"@manchesterukwebcams4303","match":"Manchester","channelId":"UCYDixE4-I_sFX3T2he11ZcA"}],"hidden":true}]};
 const CAMS_URLS=["https://raw.githubusercontent.com/shahusamah67-cell/london-cctv/main/cams.json","cams.json"];
 const DEF=[
  {id:"PG_o_ENLQVQ",label:"NOTTING HILL GATE, W11"},
@@ -234,9 +235,12 @@ try{const qs=new URLSearchParams(location.search);
   const cq=qs.get("city");if(cq)S.view="city:"+cq;}catch(e){}
 if(!Array.isArray(S.cams)||!S.cams.length)S.cams=DEF.map(c=>({...c}));
 S.cams=S.cams.slice(0,MAX);
+// one-time: the Manchester camera moved from the city buttons into My cams, hidden until shown in Settings
+if(!S.mig1){S.mig1=true;if(!S.cams.some(c=>c.id==="l-FmPD8_xGI"||c.channel==="@manchesterukwebcams4303")&&S.cams.length<MAX)S.cams.push({id:"l-FmPD8_xGI",label:"DEANSGATE, MANCHESTER CITY CENTRE",hidden:true,channel:"@manchesterukwebcams4303",match:"Manchester",channelId:"UCYDixE4-I_sFX3T2he11ZcA"})}
 const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}};
 
 let CFG=BUILTIN,list=[],randomPick=null;
+if(S.view.startsWith("city:")&&!CFG.cities.some(c=>!c.hidden&&"city:"+c.name===S.view))S.view="city:London";
 let players=[],meta=[],solo=-1,soundCam=-1,patrolT=null,apiReady=false;
 const wall=document.getElementById("wall");
 const $=id=>document.getElementById(id);
@@ -250,12 +254,14 @@ async function loadCfg(fresh){
 }
 // raw GitHub files can be cached for a few minutes, so never let an older list replace a newer one
 const newer=(f,orSame)=>!!(f&&Array.isArray(f.cities)&&(orSame?f.updated>=CFG.updated:f.updated>CFG.updated));
-const allCams=()=>CFG.cities.flatMap(c=>c.cams.map(x=>({...x,city:c.name,tz:c.tz})));
-const fromMine=c=>{const t=c.id.startsWith("tfl:");return{type:t?"tfl":"yt",id:t?"":c.id,tfl:t?c.id.slice(4):"",name:c.label||"",city:"",tz:"Europe/London"}};
+const shownCities=()=>CFG.cities.filter(c=>!c.hidden);
+const allCams=()=>shownCities().flatMap(c=>c.cams.map(x=>({...x,city:c.name,tz:c.tz})));
+const trackedId=c=>{if(!c.channel)return c.id;const n=CFG.cities.flatMap(x=>x.cams).find(x=>x.channel===c.channel&&x.match===c.match);return n?n.id:c.id};
+const fromMine=(c,k)=>{const t=c.id.startsWith("tfl:");return{_k:k,type:t?"tfl":"yt",id:t?"":trackedId(c),tfl:t?c.id.slice(4):"",name:c.label||"",city:"",tz:c.tz||"Europe/London",channel:c.channel,match:c.match,channelId:c.channelId}};
 function currentList(){
-  if(S.view==="mine")return S.cams.map(fromMine);
+  if(S.view==="mine")return S.cams.map(fromMine).filter((c,k)=>!S.cams[k].hidden);
   if(S.view==="random"){if(!randomPick)reroll(false);return randomPick}
-  const name=S.view.slice(5),c=CFG.cities.find(x=>x.name===name)||CFG.cities[0];
+  const name=S.view.slice(5),c=shownCities().find(x=>x.name===name)||shownCities()[0];
   return c.cams.map(x=>({...x,city:c.name,tz:c.tz}));
 }
 function reroll(rebuild=true){const a=allCams().filter(c=>c.type==="yt"); // HD YouTube cameras only
@@ -267,7 +273,7 @@ window.onYouTubeIframeAPIReady=()=>{apiReady=true;makePlayers()};
 
 function renderCities(){
   const v=S.view;
-  $("cities").innerHTML=CFG.cities.map(c=>`<button data-city="${esc(c.name)}" class="${v==="city:"+c.name?"on":""}" title="${c.cams.length} camera(s)">${esc(c.name)}</button>`).join("")+
+  $("cities").innerHTML=shownCities().map(c=>`<button data-city="${esc(c.name)}" class="${v==="city:"+c.name?"on":""}" title="${c.cams.length} camera(s)">${esc(c.name)}</button>`).join("")+
     `<button data-city="__random" class="rand ${v==="random"?"on":""}" title="4 random HD cameras from all cities (R)">Random</button><button data-city="__mine" class="${v==="mine"?"on":""}">My cams</button>`;
 }
 $("cities").addEventListener("click",e=>{const b=e.target.closest("[data-city]");if(!b)return;const c=b.dataset.city;
@@ -279,6 +285,7 @@ function build(){
   players.forEach(p=>{try{p&&p.destroy&&p.destroy()}catch(e){}});players=[];meta=[];
   list=currentList();renderCities();
   if(!list.length){
+    if(S.view==="mine"){wall.innerHTML=`<div class="cam" style="grid-column:1/-1;grid-row:1/-1;cursor:default"><div class="empty"><b>MY CAMS: ALL HIDDEN</b><small>Every camera in My cams is hidden. Open Settings → My cameras and press Show on the ones you want.</small></div></div>`;solo=-1;applyLayout();return}
     const name=S.view.startsWith("city:")?S.view.slice(5):"";
     wall.innerHTML=`<div class="cam" style="grid-column:1/-1;grid-row:1/-1;cursor:default"><div class="empty"><b>${esc(name||"No cameras")}: NO LIVE CAMERA</b><small>No public live street camera was found for this city. Add one under Settings → My cameras if you find a YouTube live or TfL camera.</small></div></div>`;
     solo=-1;applyLayout();return;
@@ -400,7 +407,7 @@ setInterval(()=>{
 let lastRejoin=Date.now();
 setInterval(()=>{if(S.rejoinMin&&Date.now()-lastRejoin>S.rejoinMin*60000){lastRejoin=Date.now();players.forEach((p,i)=>setTimeout(()=>reload(i),i*1500))}},30000);
 // pick up IDs found by the hourly auto-finder
-setInterval(async()=>{const f=await loadCfg(true);if(!newer(f,true))return;CFG=f;if(S.view.startsWith("city:")){list.forEach((c,i)=>{if(c.type!=="yt")return;const nc=f.cities.flatMap(x=>x.cams).find(x=>x.channel===c.channel&&x.match===c.match&&x.name===c.name);if(nc&&nc.id!==c.id){c.id=nc.id;reload(i)}})}},600000);
+setInterval(async()=>{const f=await loadCfg(true);if(!newer(f,true))return;CFG=f;list.forEach((c,i)=>{if(c.type!=="yt"||!c.channel)return;const nc=f.cities.flatMap(x=>x.cams).find(x=>x.channel===c.channel&&x.match===c.match);if(nc&&nc.id!==c.id){c.id=nc.id;reload(i)}})},600000);
 
 /* ---------- layout ---------- */
 function dims(n){
@@ -484,7 +491,7 @@ function setPatrol(on){
   if(on){step(1);patrolT=setInterval(()=>step(1),S.patrolSecs*1000);toast(`Patrol every ${S.patrolSecs}s`)}
 }
 const patrolOn=()=>!!patrolT;
-function nextCity(){const names=CFG.cities.map(c=>"city:"+c.name).concat(["random","mine"]);const k=names.indexOf(S.view);S.view=names[(k+1)%names.length];if(S.view==="random")reroll(false);save();build();toast(S.view.startsWith("city:")?S.view.slice(5):S.view==="random"?"Random cameras":"My cameras")}
+function nextCity(){const names=shownCities().map(c=>"city:"+c.name).concat(["random","mine"]);const k=names.indexOf(S.view);S.view=names[(k+1)%names.length];if(S.view==="random")reroll(false);save();build();toast(S.view.startsWith("city:")?S.view.slice(5):S.view==="random"?"Random cameras":"My cameras")}
 
 /* ---------- events ---------- */
 wall.addEventListener("click",e=>{
@@ -543,11 +550,11 @@ addEventListener("keydown",e=>{
 const optBtns=(items,cur,attr)=>items.map(([v,l])=>`<button data-${attr}="${esc(v)}" class="${String(v)===String(cur)?"on":""}">${esc(l)}</button>`).join("");
 let adding=false;
 function renderDrawer(){
-  $("camList").innerHTML=S.cams.map((c,i)=>`<div class="camrow">
+  $("camList").innerHTML=S.cams.map((c,i)=>`<div class="camrow${c.hidden?" off":""}">
     <span>${String(i+1).padStart(2,"0")}</span>
     <div class="f"><input type="text" data-lbl="${i}" value="${esc(c.label||"")}" placeholder="Address, e.g. OXFORD ST, W1" aria-label="Camera ${i+1} name">
     <input type="text" data-url="${i}" value="${esc(c.id)}" placeholder="YouTube link, video ID or tfl:00001.07450" aria-label="Camera ${i+1} link"></div>
-    <div class="b"><button data-mv="${i}" data-d="-1" aria-label="Move up">↑</button><button data-mv="${i}" data-d="1" aria-label="Move down">↓</button><button data-rm="${i}" aria-label="Remove">✕</button></div>
+    <div class="b"><button data-vis="${i}" class="${c.hidden?"":"on"}" title="${c.hidden?"Hidden: not shown in My cams":"Shown in My cams"}">${c.hidden?"Show":"Hide"}</button><button data-mv="${i}" data-d="-1" aria-label="Move up">↑</button><button data-mv="${i}" data-d="1" aria-label="Move down">↓</button><button data-rm="${i}" aria-label="Remove">✕</button></div>
   </div>`).join("");
   if(adding)$("camList").insertAdjacentHTML("beforeend",`<div class="camrow"><span>${String(S.cams.length+1).padStart(2,"0")}</span>
     <div class="f"><input type="text" id="newLbl" placeholder="Address, e.g. OXFORD ST, W1" aria-label="New camera name"><input type="text" id="newUrl" placeholder="YouTube link, video ID or tfl:00001.07450" aria-label="New camera link"></div>
@@ -578,6 +585,7 @@ drawer.addEventListener("click",e=>{
   else if(d.ps){S.patrolSecs=+d.ps;save();if(patrolOn())setPatrol(true);renderDrawer()}
   else if(d.addok){const id=idOf($("newUrl").value);if(!id){toast("Not a YouTube or TfL link");return}S.cams.push({id,label:($("newLbl").value||`CAMERA ${S.cams.length+1}`).toUpperCase()});adding=false;mineChanged();toast("Camera added to My cams")}
   else if(d.addno){adding=false;renderDrawer()}
+  else if(d.vis!==undefined){const c=S.cams[+d.vis];c.hidden=!c.hidden;mineChanged();toast(c.hidden?"Camera hidden":"Camera shown")}
   else if(d.mv!==undefined){const i=+d.mv,j=i+ +d.d;if(j<0||j>=S.cams.length)return;[S.cams[i],S.cams[j]]=[S.cams[j],S.cams[i]];mineChanged()}
   else if(d.rm!==undefined){if(S.cams.length<=1){toast("Keep at least one camera");return}S.cams.splice(+d.rm,1);mineChanged()}
 });
@@ -585,7 +593,7 @@ drawer.addEventListener("input",e=>{const t=e.target;
   if(t.dataset.sl){S[t.dataset.sl]=+t.value;$("v_"+t.dataset.sl).textContent=t.value+"%";const f=imgFilter();document.querySelectorAll(".vid").forEach(v=>v.style.filter=f);save()}
 });
 drawer.addEventListener("change",e=>{const t=e.target;
-  if(t.dataset.lbl!==undefined){const i=+t.dataset.lbl;S.cams[i].label=t.value.toUpperCase();save();if(S.view==="mine"){const l=wall.querySelectorAll(".loc")[i];if(l)l.textContent=S.cams[i].label}}
+  if(t.dataset.lbl!==undefined){const i=+t.dataset.lbl;S.cams[i].label=t.value.toUpperCase();save();if(S.view==="mine"){const j=list.findIndex(x=>x._k===i);const l=j>=0&&wall.querySelectorAll(".loc")[j];if(l)l.textContent=S.cams[i].label}}
   else if(t.dataset.url!==undefined){const i=+t.dataset.url,id=idOf(t.value);if(!id){toast("Not a YouTube or TfL link");t.value=S.cams[i].id;return}if(id!==S.cams[i].id){S.cams[i].id=id;mineChanged();toast(`CAM ${i+1} changed`)}}
 });
 $("addCam").onclick=()=>{if(S.cams.length>=MAX)return;adding=true;renderDrawer();$("newUrl")?.focus()};

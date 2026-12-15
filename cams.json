@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-15T09:50:00Z",
-  "note": "YouTube cameras: 'channel' + 'match' are used by the hourly auto-finder to keep 'id' pointing at the channel's current live stream.",
+  "updated": "2026-12-15T10:05:00Z",
+  "note": "YouTube cameras: 'channel' + 'match' are used by the hourly auto-finder to keep 'id' pointing at the channel's current live stream. Cities with hidden:true are tracked but not shown as city buttons.",
   "cities": [
     {
       "name": "London",
@@ -39,68 +39,70 @@
       ]
     },
     {
-      "name": "Chelsea",
-      "tz": "Europe/London",
+      "name": "Las Vegas",
+      "tz": "America/Los_Angeles",
       "cams": [
         {
-          "name": "CHELSEA EMBANKMENT / ALBERT BRIDGE, SW3",
-          "type": "tfl",
-          "tfl": "00001.06549"
-        },
-        {
-          "name": "CHELSEA EMBANKMENT / ROYAL HOSPITAL RD, SW3",
-          "type": "tfl",
-          "tfl": "00001.06500"
-        },
-        {
-          "name": "BATTERSEA BRIDGE / CHEYNE WALK, SW10",
-          "type": "tfl",
-          "tfl": "00001.06551"
-        },
-        {
-          "name": "KING'S ROAD / TADEMA RD, SW10",
-          "type": "tfl",
-          "tfl": "00001.06584"
-        }
-      ]
-    },
-    {
-      "name": "West Ham",
-      "tz": "Europe/London",
-      "cams": [
-        {
-          "name": "HIGH ST / RICK ROBERTS WAY, E15 (LONDON STADIUM)",
-          "type": "tfl",
-          "tfl": "00001.02145"
-        },
-        {
-          "name": "BARKING RD / GREEN ST, E13 (UPTON PARK)",
-          "type": "tfl",
-          "tfl": "00001.02315"
-        },
-        {
-          "name": "STRATFORD BROADWAY / GT EASTERN RD, E15",
-          "type": "tfl",
-          "tfl": "00001.02150"
-        },
-        {
-          "name": "MANOR RD / NEW PLAISTOW RD, E15",
-          "type": "tfl",
-          "tfl": "00001.02331"
-        }
-      ]
-    },
-    {
-      "name": "Manchester",
-      "tz": "Europe/London",
-      "cams": [
-        {
-          "name": "DEANSGATE, MANCHESTER CITY CENTRE",
+          "name": "FREMONT STREET (CAMERA 2), DOWNTOWN",
           "type": "yt",
-          "id": "l-FmPD8_xGI",
-          "channel": "@manchesterukwebcams4303",
-          "match": "Manchester",
-          "channelId": "UCYDixE4-I_sFX3T2he11ZcA"
+          "id": "uaIhqF1hz0I",
+          "channel": "@JustinClouse",
+          "match": "CAMERA 2"
+        },
+        {
+          "name": "FREMONT STREET EXPERIENCE, DOWNTOWN",
+          "type": "yt",
+          "id": "ZvYvZLfPatQ",
+          "channel": "@JustinClouse",
+          "match": "24/7 LIVE CAM"
+        },
+        {
+          "name": "LAS VEGAS STRIP",
+          "type": "yt",
+          "id": "i_zHnBgVPeQ",
+          "channel": "@LVsphere",
+          "match": "Strip"
+        },
+        {
+          "name": "AERIE VIEW, LAS VEGAS",
+          "type": "yt",
+          "id": "TKFGGr8UpaU",
+          "channel": "@AESignage",
+          "match": "Aerie"
+        }
+      ]
+    },
+    {
+      "name": "Amsterdam",
+      "tz": "Europe/Amsterdam",
+      "cams": [
+        {
+          "name": "DAM SQUARE (DE DAM)",
+          "type": "yt",
+          "id": "Gd9d4q6WvUY",
+          "channel": "@Now4Rent",
+          "match": "De Dam"
+        },
+        {
+          "name": "DAMRAK / BEURSPLEIN",
+          "type": "yt",
+          "id": "43qH0tDA6lM",
+          "channel": "@WebCamNL_LIVE2",
+          "match": "damrak"
+        },
+        {
+          "name": "CENTRAL STATION ROOFTOP VIEW",
+          "type": "yt",
+          "id": "9Pm6Ji6tm7s",
+          "channel": "@moevenpickamsterdam",
+          "match": "Central Station"
+        },
+        {
+          "name": "STATIONSEILAND, CENTRAL STATION",
+          "type": "yt",
+          "id": "1phWWCgzXgM",
+          "channel": "@Bouwwebcam",
+          "match": "Stationseiland"
         }
       ]
     },
@@ -175,6 +177,21 @@
           "channelId": "UCqpgolcBzFC_JKGDvm8dfNw"
         }
       ]
+    },
+    {
+      "name": "Manchester",
+      "tz": "Europe/London",
+      "cams": [
+        {
+          "name": "DEANSGATE, MANCHESTER CITY CENTRE",
+          "type": "yt",
+          "id": "l-FmPD8_xGI",
+          "channel": "@manchesterukwebcams4303",
+          "match": "Manchester",
+          "channelId": "UCYDixE4-I_sFX3T2he11ZcA"
+        }
+      ],
+      "hidden": true
     }
   ]
 }
