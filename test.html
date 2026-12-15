@@ -238,7 +238,7 @@ function build(){
       <a href="https://www.youtube.com/watch?v=${encodeURIComponent(c.id)}" target="_blank" rel="noopener">YouTube</a>
     </div>
   </div>`).join("");
-  S.cams.forEach(()=>meta.push({live:null,down:false,since:Date.now(),state:-1}));
+  S.cams.forEach(()=>meta.push({live:null,down:false,since:Date.now(),born:Date.now(),state:-1}));
   soundCam=-1;solo=-1;
   applyLayout();tick();noise();
   if(apiReady)makePlayers();
@@ -265,7 +265,7 @@ function makePlayers(){
 }
 
 function setDown(i,on){wall.querySelectorAll(".cam")[i]?.classList.toggle("down",on)}
-function goLive(i){const p=players[i];if(!p||!p.getDuration)return;try{const d=p.getDuration();if(d>0)p.seekTo(d,true);p.playVideo()}catch(e){}}
+function goLive(i){const p=players[i];if(!p||!p.getDuration)return;if(meta[i]?.noLag){reload(i);return}try{const d=p.getDuration();if(d>0)p.seekTo(d,true);p.playVideo()}catch(e){}}
 function reload(i){const p=players[i];const c=S.cams[i];if(!p||!c)return;try{p.loadVideoById(c.id);if(soundCam!==i)p.mute()}catch(e){}}
 
 /* live delay + watchdog */
@@ -277,8 +277,13 @@ setInterval(()=>{
     let lag=0;try{lag=Math.max(0,p.getDuration()-p.getCurrentTime())}catch(e){}
     if(m.live===false){b.textContent="VOD";b.className="lag vod"}
     else if(m.live){
+      const now=Date.now();
+      // some streams report a time that is not comparable with their duration; if a jump to live
+      // didn't close the gap, stop trusting the number for that camera instead of seeking again
+      if(m.seekAt&&now-m.seekAt>12000){if(lag>30)m.noLag=true;m.seekAt=0}
+      if(m.noLag){b.textContent="LIVE";b.className="lag";return}
       const late=lag>12;b.textContent=late?`-${Math.round(lag)}s`:"LIVE";b.className="lag"+(late?" late":"");
-      if(S.autoLive&&lag>30)goLive(i);
+      if(S.autoLive&&lag>30&&now-m.born>20000&&!m.seekAt&&now-(m.lastAuto||0)>60000){m.lastAuto=now;m.seekAt=now;goLive(i)}
     }else{b.textContent="…";b.className="lag vod"}
     // watchdog: stuck buffering/unstarted for 25s -> show no signal + reload
     const st=m.state;const camEl=wall.querySelectorAll(".cam")[i];if(m.blocked||!camEl||camEl.classList.contains("hide")){m.since=Date.now();return}
@@ -469,6 +474,7 @@ $("share").onclick=async()=>{const u=location.origin+location.pathname+"?cams="+
   try{await navigator.clipboard.writeText(u);toast("Share link copied")}catch(e){prompt("Copy this link",u)}};
 $("resetAll").onclick=()=>{try{localStorage.removeItem(SKEY);localStorage.removeItem("london-cctv-feeds")}catch(e){}location.href=location.origin+location.pathname};
 
+window.cctvDebug=()=>players.map((p,i)=>{try{return{i,state:p.getPlayerState(),dur:p.getDuration(),cur:p.getCurrentTime(),live:(p.getVideoData()||{}).isLive,meta:meta[i]}}catch(e){return{i,err:String(e)}}});
 /* ---------- start ---------- */
 build();applyLook();
 }
