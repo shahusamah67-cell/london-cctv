@@ -1,42 +1,103 @@
 {
-  "updated": "2026-12-15T09:30:00Z",
+  "updated": "2026-12-15T09:16:22.817Z",
   "note": "YouTube cameras: 'channel' + 'match' are used by the hourly auto-finder to keep 'id' pointing at the channel's current live stream.",
   "cities": [
     {
       "name": "London",
       "tz": "Europe/London",
       "cams": [
-        {"name": "NOTTING HILL GATE, W11", "type": "yt", "id": "PG_o_ENLQVQ", "channel": "@NottingHillGateCam", "match": "Notting Hill", "channelId": "UC4-aIBtpNAPqEcMhAyFN6iQ"},
-        {"name": "ABBEY ROAD CROSSING, NW8", "type": "yt", "id": "zMCea32gpmg", "channel": "@earthcam", "match": "Abbey Road"},
-        {"name": "PICCADILLY CIRCUS, W1", "type": "tfl", "tfl": "00001.07450"},
-        {"name": "TRAFALGAR SQUARE, WC2", "type": "tfl", "tfl": "00001.06502"}
+        {
+          "name": "NOTTING HILL GATE, W11",
+          "type": "yt",
+          "id": "PG_o_ENLQVQ",
+          "channel": "@NottingHillGateCam",
+          "match": "Notting Hill",
+          "channelId": "UC4-aIBtpNAPqEcMhAyFN6iQ"
+        },
+        {
+          "name": "ABBEY ROAD CROSSING, NW8",
+          "type": "yt",
+          "id": "zMCea32gpmg",
+          "channel": "@earthcam",
+          "match": "Abbey Road",
+          "channelId": "UC6qrG3W8SMK0jior2olka3g"
+        },
+        {
+          "name": "PICCADILLY CIRCUS, W1",
+          "type": "tfl",
+          "tfl": "00001.07450"
+        },
+        {
+          "name": "TRAFALGAR SQUARE, WC2",
+          "type": "tfl",
+          "tfl": "00001.06502"
+        }
       ]
     },
     {
       "name": "Chelsea",
       "tz": "Europe/London",
       "cams": [
-        {"name": "CHELSEA EMBANKMENT / ALBERT BRIDGE, SW3", "type": "tfl", "tfl": "00001.06549"},
-        {"name": "CHELSEA EMBANKMENT / ROYAL HOSPITAL RD, SW3", "type": "tfl", "tfl": "00001.06500"},
-        {"name": "BATTERSEA BRIDGE / CHEYNE WALK, SW10", "type": "tfl", "tfl": "00001.06551"},
-        {"name": "KING'S ROAD / TADEMA RD, SW10", "type": "tfl", "tfl": "00001.06584"}
+        {
+          "name": "CHELSEA EMBANKMENT / ALBERT BRIDGE, SW3",
+          "type": "tfl",
+          "tfl": "00001.06549"
+        },
+        {
+          "name": "CHELSEA EMBANKMENT / ROYAL HOSPITAL RD, SW3",
+          "type": "tfl",
+          "tfl": "00001.06500"
+        },
+        {
+          "name": "BATTERSEA BRIDGE / CHEYNE WALK, SW10",
+          "type": "tfl",
+          "tfl": "00001.06551"
+        },
+        {
+          "name": "KING'S ROAD / TADEMA RD, SW10",
+          "type": "tfl",
+          "tfl": "00001.06584"
+        }
       ]
     },
     {
       "name": "West Ham",
       "tz": "Europe/London",
       "cams": [
-        {"name": "HIGH ST / RICK ROBERTS WAY, E15 (LONDON STADIUM)", "type": "tfl", "tfl": "00001.02145"},
-        {"name": "BARKING RD / GREEN ST, E13 (UPTON PARK)", "type": "tfl", "tfl": "00001.02315"},
-        {"name": "STRATFORD BROADWAY / GT EASTERN RD, E15", "type": "tfl", "tfl": "00001.02150"},
-        {"name": "MANOR RD / NEW PLAISTOW RD, E15", "type": "tfl", "tfl": "00001.02331"}
+        {
+          "name": "HIGH ST / RICK ROBERTS WAY, E15 (LONDON STADIUM)",
+          "type": "tfl",
+          "tfl": "00001.02145"
+        },
+        {
+          "name": "BARKING RD / GREEN ST, E13 (UPTON PARK)",
+          "type": "tfl",
+          "tfl": "00001.02315"
+        },
+        {
+          "name": "STRATFORD BROADWAY / GT EASTERN RD, E15",
+          "type": "tfl",
+          "tfl": "00001.02150"
+        },
+        {
+          "name": "MANOR RD / NEW PLAISTOW RD, E15",
+          "type": "tfl",
+          "tfl": "00001.02331"
+        }
       ]
     },
     {
       "name": "Manchester",
       "tz": "Europe/London",
       "cams": [
-        {"name": "MANCHESTER CITY CENTRE", "type": "yt", "id": "l-FmPD8_xGI", "channel": "@manchesterukwebcams4303", "match": "Manchester"}
+        {
+          "name": "MANCHESTER CITY CENTRE",
+          "type": "yt",
+          "id": "l-FmPD8_xGI",
+          "channel": "@manchesterukwebcams4303",
+          "match": "Manchester",
+          "channelId": "UCYDixE4-I_sFX3T2he11ZcA"
+        }
       ]
     },
     {
@@ -48,10 +109,38 @@
       "name": "New York",
       "tz": "America/New_York",
       "cams": [
-        {"name": "TIMES SQUARE NORTH, MANHATTAN", "type": "yt", "id": "ZxCeWQ3Lcig", "channel": "@earthcam", "match": "Times Square North"},
-        {"name": "TIMES SQUARE CROSSROADS, MANHATTAN", "type": "yt", "id": "KHy_n-EMWY8", "channel": "@earthcam", "match": "Times Square Crossroads"},
-        {"name": "HERALD SQUARE, 34TH ST & BROADWAY", "type": "yt", "id": "hWcg3CuCEYA", "channel": "@earthcam", "match": "Herald Square"},
-        {"name": "WEST VILLAGE, MANHATTAN", "type": "yt", "id": "CDEONENucM8", "channel": "@nycphotog2006", "match": "West Village"}
+        {
+          "name": "TIMES SQUARE NORTH, MANHATTAN",
+          "type": "yt",
+          "id": "ZxCeWQ3Lcig",
+          "channel": "@earthcam",
+          "match": "Times Square North",
+          "channelId": "UC6qrG3W8SMK0jior2olka3g"
+        },
+        {
+          "name": "TIMES SQUARE CROSSROADS, MANHATTAN",
+          "type": "yt",
+          "id": "KHy_n-EMWY8",
+          "channel": "@earthcam",
+          "match": "Times Square Crossroads",
+          "channelId": "UC6qrG3W8SMK0jior2olka3g"
+        },
+        {
+          "name": "HERALD SQUARE, 34TH ST & BROADWAY",
+          "type": "yt",
+          "id": "hWcg3CuCEYA",
+          "channel": "@earthcam",
+          "match": "Herald Square",
+          "channelId": "UC6qrG3W8SMK0jior2olka3g"
+        },
+        {
+          "name": "WEST VILLAGE, MANHATTAN",
+          "type": "yt",
+          "id": "CDEONENucM8",
+          "channel": "@nycphotog2006",
+          "match": "West Village",
+          "channelId": "UCqpgolcBzFC_JKGDvm8dfNw"
+        }
       ]
     }
   ]
