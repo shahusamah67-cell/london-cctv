@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>London CCTV wall</title>
+<meta name="description" content="Live London street cameras shown as a CCTV monitoring wall.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html,body{height:100%;background:#000;color:#e8e8e8;overflow:hidden;font-family:"VT323",ui-monospace,Menlo,monospace}
+body{display:flex;align-items:center;justify-content:center}
+button,input,select{font:inherit;color:inherit}
+:root{--hud:clamp(15px,1.6vw,24px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* wall */
+#wall{display:grid;gap:4px;background:#111;padding:4px;width:100vw;height:100vh}
+.cam{position:relative;overflow:hidden;background:#050505;cursor:pointer;border:1px solid #222}
+.cam.hide{display:none}
+.vid{position:absolute;left:-14%;top:-14%;width:128%;height:128%;pointer-events:none}
+body.fit .vid{left:0;top:0;width:100%;height:100%}
+.vid iframe{width:100%;height:100%;border:0;display:block}
+.cam.glitch .vid{transform:translateX(6px) skewX(2deg);filter:brightness(1.6) contrast(2) grayscale(1)!important}
+.fx{position:absolute;inset:0;pointer-events:none}
+.scan{background:repeating-linear-gradient(to bottom,rgba(0,0,0,.07) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+.vig{background:radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,.6) 100%)}
+.roll{background:linear-gradient(to bottom,transparent,rgba(255,255,255,.05) 50%,transparent);height:18%;animation:roll 7s linear infinite;display:none}
+@keyframes roll{from{transform:translateY(-120%)}to{transform:translateY(650%)}}
+canvas.noise{opacity:.1;width:100%;height:100%;mix-blend-mode:screen;display:none}
+body.grain canvas.noise,body.grain .roll{display:block}
+
+/* no signal */
+.nosig{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:6px;background:#0a0a0a;font-size:calc(var(--hud)*1.6);letter-spacing:.1em;pointer-events:none}
+.nosig canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.35}
+.nosig b,.nosig small{position:relative;font-weight:400}
+.nosig small{font-size:var(--hud);color:#aaa}
+.cam.down .nosig{display:flex}
+
+/* hud */
+.hud{position:absolute;inset:0;pointer-events:none;padding:10px 14px;display:flex;flex-direction:column;justify-content:space-between;font-size:var(--hud);text-shadow:0 0 2px #000,1px 1px 0 #000;letter-spacing:.04em}
+body.nohud .hud .row,body.nohud .hud .bot{visibility:hidden}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.bot{display:grid;gap:2px}
+.rec{display:flex;align-items:center;gap:8px}
+.rec .r{display:flex;align-items:center;gap:5px;color:#ff3b30}
+.rec i{width:.55em;height:.55em;border-radius:50%;background:#ff3b30;box-shadow:0 0 6px #ff3b30;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.lag{padding:0 6px;border-radius:3px;background:rgba(0,0,0,.45);border:1px solid #4cd964;color:#4cd964}
+.lag.late{border-color:#ffcc00;color:#ffcc00}
+.lag.vod{border-color:#888;color:#bbb}
+.loc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.snd{color:#999}.snd.on{color:#4cd964}
+
+/* city bar */
+#cities{position:fixed;left:50%;top:10px;transform:translateX(-50%);display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:96vw;background:rgba(10,10,10,.88);border:1px solid #333;padding:6px;border-radius:6px;opacity:0;transition:opacity .4s;z-index:11}
+body.ui #cities{opacity:1}
+#cities button{font-size:19px;background:#1b1b1b;color:#ddd;border:1px solid #444;padding:3px 12px;border-radius:4px;cursor:pointer;min-height:38px}
+#cities button:hover,#cities button:focus-visible{border-color:#4cd964;color:#4cd964;outline:none}
+#cities button.on{border-color:#4cd964;color:#4cd964;background:#132013}
+#cities button.rand{border-color:#ffcc00;color:#ffcc00}
+#cities button:disabled{opacity:.4;cursor:not-allowed}
+.vid video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
+body.fit .vid video{object-fit:contain}
+.vid .yt{position:absolute;left:0;top:0;width:calc(100% * var(--q,1));height:calc(100% * var(--q,1));transform:scale(calc(1 / var(--q,1)));transform-origin:0 0}
+.city{color:#ffcc00}
+.empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;text-align:center;padding:20px;font-size:26px;color:#bbb}
+.empty small{font-size:19px;color:#888;max-width:520px}
+
+/* per-camera toolbar */
+.tools{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;gap:6px;align-items:center;background:rgba(0,0,0,.78);border:1px solid #444;border-radius:6px;padding:6px 8px;opacity:0;transition:opacity .2s;pointer-events:none;font-size:18px;flex-wrap:wrap;justify-content:center;max-width:94%}
+.cam:hover .tools,.cam:focus-within .tools,.cam.touch .tools{opacity:1;pointer-events:auto}
+.tools button,.tools a{background:#1b1b1b;border:1px solid #555;border-radius:4px;padding:2px 10px;min-height:34px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.tools button:hover,.tools a:hover,.tools button:focus-visible{border-color:#4cd964;color:#4cd964;outline:none}
+.tools button.on{border-color:#4cd964;color:#4cd964}
+.tools input[type=range]{width:90px;accent-color:#4cd964}
+
+/* bottom bar */
+#bar{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:96vw;background:rgba(10,10,10,.88);border:1px solid #333;padding:6px;border-radius:6px;opacity:0;transition:opacity .4s;z-index:10}
+body.ui #bar{opacity:1}
+#bar button{font-size:19px;background:#1b1b1b;color:#ddd;border:1px solid #444;padding:4px 11px;border-radius:4px;cursor:pointer;min-height:40px}
+#bar button:hover,#bar button:focus-visible{border-color:#4cd964;color:#4cd964;outline:none}
+#bar button.on{border-color:#4cd964;color:#4cd964}
+#patrolBadge{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.7);border:1px solid #ffcc00;color:#ffcc00;padding:2px 10px;border-radius:4px;font-size:20px;display:none;z-index:9}
+body.patrol #patrolBadge{display:block}
+#toast{position:fixed;top:14px;right:14px;background:#111;border:1px solid #4cd964;color:#4cd964;padding:6px 12px;border-radius:4px;font-size:20px;opacity:0;transition:opacity .3s;z-index:30;pointer-events:none}
+#toast.show{opacity:1}
+
+/* settings drawer */
+#drawer{position:fixed;top:0;right:0;height:100vh;width:min(460px,100vw);background:#0d0d0d;border-left:1px solid #333;z-index:20;transform:translateX(105%);transition:transform .25s;overflow-y:auto;padding:16px 16px 40px;font-size:19px}
+#drawer.open{transform:none}
+#drawer h2{font-weight:400;font-size:30px;display:flex;justify-content:space-between;align-items:center}
+#drawer h3{font-weight:400;font-size:22px;color:#4cd964;margin:18px 0 8px;border-bottom:1px solid #222;padding-bottom:4px}
+#drawer button{background:#1b1b1b;border:1px solid #555;border-radius:4px;padding:3px 10px;cursor:pointer;min-height:36px}
+#drawer button:hover,#drawer button:focus-visible{border-color:#4cd964;color:#4cd964;outline:none}
+#drawer button.on{border-color:#4cd964;color:#4cd964;background:#132013}
+#drawer input[type=text],#drawer textarea,#drawer select{background:#000;border:1px solid #444;border-radius:4px;padding:6px 8px;font:16px ui-monospace,Menlo,monospace;width:100%}
+#drawer textarea{min-height:70px;resize:vertical}
+#drawer input[type=range]{width:100%;accent-color:#4cd964}
+.opts{display:flex;gap:6px;flex-wrap:wrap}
+.camrow{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:6px;align-items:center;padding:6px 0;border-bottom:1px dashed #222}
+.camrow .f{display:grid;gap:4px}
+.camrow .b{display:flex;gap:4px}
+.camrow .b button{padding:0 8px;min-height:32px}
+.lab{display:flex;justify-content:space-between;color:#bbb}
+.hint{color:#888;font-size:17px;margin-top:4px}
+
+/* help */
+#help{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;z-index:25}
+#help.open{display:flex}
+#help div{background:#111;border:1px solid #444;border-radius:8px;padding:18px 22px;font-size:21px;width:min(560px,94vw)}
+#help h2{font-weight:400;font-size:30px;margin-bottom:8px}
+#help dl{display:grid;grid-template-columns:110px 1fr;gap:3px 12px}
+#help dt{color:#4cd964}
+@media (max-width:700px){#bar button{font-size:17px;padding:3px 8px}}
+</style>
+</head>
+<body class="color fit">
+<div id="cities" aria-label="Cities"></div>
+<div id="wall"></div>
+<div id="patrolBadge">PATROL</div>
+<div id="toast"></div>
+
+<div id="bar">
+  <button id="bLook" title="Look (M)">Look: Colour</button>
+  <button id="bFit" title="View (V)">View: Fit</button>
+  <button id="bLayout" title="Layout (Y)">Layout: Auto</button>
+  <button id="bQual" title="Quality (Q)">Quality: Auto</button>
+  <button id="bPatrol" title="Patrol (P)">Patrol</button>
+  <button id="bLive" title="Sync all to live (L)">Go live</button>
+  <button id="bGrid" title="Back to grid (Esc)">Grid</button>
+  <button id="bFull" title="Fullscreen (F)">Fullscreen</button>
+  <button id="bSet" title="Settings (S)">Settings</button>
+  <button id="bHelp" title="Shortcuts (?)">?</button>
+</div>
+
+<aside id="drawer" aria-label="Settings">
+  <h2>Control room <button id="dClose">Close</button></h2>
+
+  <h3>My cameras</h3>
+  <p class="hint" style="margin-top:0">Your own list, shown with the My cams button. City buttons use the built-in camera lists.</p>
+  <div id="camList"></div>
+  <div class="opts" style="margin-top:8px"><button id="addCam">+ Add camera</button></div>
+  <p class="hint">Up to 9 cameras. Paste a YouTube link (watch, live, youtu.be, shorts) or just the video ID.</p>
+  <div style="margin-top:8px"><textarea id="bulk" placeholder="Bulk add: one YouTube link per line"></textarea>
+  <div class="opts" style="margin-top:6px"><button id="bulkAdd">Add all</button></div></div>
+
+  <h3>Layout</h3>
+  <div class="opts" id="layoutOpts"></div>
+
+  <h3>Video quality</h3>
+  <div class="opts" id="qualOpts"></div>
+  <p class="hint">YouTube picks the quality from the player size, so HD and Max draw each camera bigger behind the scenes. Uses more internet. TfL cameras are fixed low-resolution clips.</p>
+
+  <h3>View</h3>
+  <div class="opts" id="viewOpts"></div>
+
+  <h3>Look</h3>
+  <div class="opts" id="lookOpts"></div>
+
+  <h3>Image</h3>
+  <div id="sliders"></div>
+  <div class="opts" style="margin-top:6px"><button id="imgReset">Reset image</button></div>
+
+  <h3>Clock</h3>
+  <div class="opts" id="clockOpts"></div>
+
+  <h3>Live</h3>
+  <div class="opts" id="liveOpts"></div>
+  <p class="hint">Auto sync re-joins a camera when it falls more than 30 seconds behind. Re-join on a timer also catches streams that slip back without saying so.</p>
+
+  <h3>Patrol</h3>
+  <div class="opts" id="patrolOpts"></div>
+  <p class="hint">Patrol shows one camera at a time, full size, and moves to the next one on a timer.</p>
+
+  <h3>Share and reset</h3>
+  <div class="opts"><button id="share">Copy share link</button><button id="resetAll">Reset everything</button></div>
+  <p class="hint">The share link carries this camera list and names, so it opens the same wall on any device.</p>
+</aside>
+
+<div id="help"><div>
+  <h2>Shortcuts</h2>
+  <dl>
+    <dt>1 – 9</dt><dd>Show that camera big (again = back)</dd>
+    <dt>← →</dt><dd>Previous / next camera</dd>
+    <dt>Esc</dt><dd>Back to the grid</dd>
+    <dt>F</dt><dd>Fullscreen</dd>
+    <dt>V</dt><dd>Fit / Fill view</dd>
+    <dt>Y</dt><dd>Next layout</dd>
+    <dt>M</dt><dd>Next look</dd>
+    <dt>G</dt><dd>Grain on / off</dd>
+    <dt>H</dt><dd>Labels on / off</dd>
+    <dt>P</dt><dd>Patrol on / off</dd>
+    <dt>L</dt><dd>Jump all cameras to live</dd>
+    <dt>N</dt><dd>Sound off everywhere</dd>
+    <dt>C</dt><dd>Next city</dd>
+    <dt>R</dt><dd>Random cameras</dd>
+    <dt>Q</dt><dd>Next video quality</dd>
+    <dt>S</dt><dd>Settings</dd>
+    <dt>?</dt><dd>This help</dd>
+  </dl>
+  <p class="hint" style="margin-top:10px">Hover a camera for its own controls: sound, volume, go live, reload, big view, open on YouTube.</p>
+</div></div>
+
+<script>
+{
+/* ---------- data ---------- */
+const BUILTIN={"updated":"2026-12-15T09:30:00Z","note":"YouTube cameras: 'channel' + 'match' are used by the hourly auto-finder to keep 'id' pointing at the channel's current live stream.","cities":[{"name":"London","tz":"Europe/London","cams":[{"name":"NOTTING HILL GATE, W11","type":"yt","id":"PG_o_ENLQVQ","channel":"@NottingHillGateCam","match":"Notting Hill","channelId":"UC4-aIBtpNAPqEcMhAyFN6iQ"},{"name":"ABBEY ROAD CROSSING, NW8","type":"yt","id":"zMCea32gpmg","channel":"@earthcam","match":"Abbey Road"},{"name":"PICCADILLY CIRCUS, W1","type":"tfl","tfl":"00001.07450"},{"name":"TRAFALGAR SQUARE, WC2","type":"tfl","tfl":"00001.06502"}]},{"name":"Chelsea","tz":"Europe/London","cams":[{"name":"CHELSEA EMBANKMENT / ALBERT BRIDGE, SW3","type":"tfl","tfl":"00001.06549"},{"name":"CHELSEA EMBANKMENT / ROYAL HOSPITAL RD, SW3","type":"tfl","tfl":"00001.06500"},{"name":"BATTERSEA BRIDGE / CHEYNE WALK, SW10","type":"tfl","tfl":"00001.06551"},{"name":"KING'S ROAD / TADEMA RD, SW10","type":"tfl","tfl":"00001.06584"}]},{"name":"West Ham","tz":"Europe/London","cams":[{"name":"HIGH ST / RICK ROBERTS WAY, E15 (LONDON STADIUM)","type":"tfl","tfl":"00001.02145"},{"name":"BARKING RD / GREEN ST, E13 (UPTON PARK)","type":"tfl","tfl":"00001.02315"},{"name":"STRATFORD BROADWAY / GT EASTERN RD, E15","type":"tfl","tfl":"00001.02150"},{"name":"MANOR RD / NEW PLAISTOW RD, E15","type":"tfl","tfl":"00001.02331"}]},{"name":"Manchester","tz":"Europe/London","cams":[{"name":"MANCHESTER CITY CENTRE","type":"yt","id":"l-FmPD8_xGI","channel":"@manchesterukwebcams4303","match":"Manchester"}]},{"name":"Nottingham","tz":"Europe/London","cams":[]},{"name":"New York","tz":"America/New_York","cams":[{"name":"TIMES SQUARE NORTH, MANHATTAN","type":"yt","id":"ZxCeWQ3Lcig","channel":"@earthcam","match":"Times Square North"},{"name":"TIMES SQUARE CROSSROADS, MANHATTAN","type":"yt","id":"KHy_n-EMWY8","channel":"@earthcam","match":"Times Square Crossroads"},{"name":"HERALD SQUARE, 34TH ST & BROADWAY","type":"yt","id":"hWcg3CuCEYA","channel":"@earthcam","match":"Herald Square"},{"name":"WEST VILLAGE, MANHATTAN","type":"yt","id":"CDEONENucM8","channel":"@nycphotog2006","match":"West Village"}]}]};
+const CAMS_URLS=["https://raw.githubusercontent.com/shahusamah67-cell/london-cctv/main/cams.json","cams.json"];
+const DEF=[
+ {id:"PG_o_ENLQVQ",label:"NOTTING HILL GATE, W11"},
+ {id:"zMCea32gpmg",label:"ABBEY ROAD CROSSING, NW8"},
+ {id:"tfl:00001.07450",label:"PICCADILLY CIRCUS, W1"},
+ {id:"tfl:00001.06502",label:"TRAFALGAR SQUARE, WC2"}
+];
+const SKEY="london-cctv-settings";
+const MAX=9;
+const LOOKS={color:"Colour",cctv:"CCTV",bw:"B&W",night:"Night vision",thermal:"Thermal"};
+const LOOKF={color:"",cctv:"grayscale(.5) saturate(.7) contrast(1.15)",bw:"grayscale(1) contrast(1.2)",night:"grayscale(1) brightness(1.1) contrast(1.3) sepia(1) hue-rotate(60deg) saturate(2.2)",thermal:"grayscale(1) contrast(1.6) sepia(1) hue-rotate(-50deg) saturate(5) brightness(.95)"};
+const LAYOUTS={auto:"Auto","1+3":"1 big + 3","1+5":"1 big + 5",grid2:"2×2",grid3:"3×3",row:"Side by side"};
+const QUALS={low:["Data saver",.5],auto:["Auto",1],hd:["HD",2],max:["Max",3]};
+const QNAME={tiny:"144p",small:"240p",medium:"360p",large:"480p",hd720:"720p",hd1080:"1080p",hd1440:"1440p",hd2160:"4K",highres:"4K+"};
+const idOf=u=>{u=String(u||"").trim();let m=u.match(/(?:tfl:|JamCams_|jamcams\.tfl\.gov\.uk\/)(\d{5}\.\d{5})/i);if(m)return"tfl:"+m[1];m=u.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/);return m?m[1]:(/^[\w-]{11}$/.test(u)?u:"")};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const tflUrl=t=>`https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/${t}.mp4`;
+
+let S={cams:DEF.map(c=>({...c})),view:"city:London",look:"color",fit:true,grain:false,hud:true,layout:"auto",bright:100,contrast:100,sat:100,tz:"camera",autoLive:true,patrolSecs:10,rejoinMin:30,qual:"auto"};
+try{const o=JSON.parse(localStorage.getItem(SKEY));if(o&&typeof o==="object")S={...S,...o}}catch(e){}
+if(S.tz!=="local")S.tz="camera";
+if(!QUALS[S.qual])S.qual="auto";
+try{const qs=new URLSearchParams(location.search);
+  const q=qs.get("cams");if(q){const c=q.split(",").map(x=>{const[i,...l]=x.split("~");return{id:idOf(i),label:decodeURIComponent(l.join("~")||"")}}).filter(c=>c.id).slice(0,MAX);if(c.length){S.cams=c;S.view="mine"}}
+  const cq=qs.get("city");if(cq)S.view="city:"+cq;}catch(e){}
+if(!Array.isArray(S.cams)||!S.cams.length)S.cams=DEF.map(c=>({...c}));
+S.cams=S.cams.slice(0,MAX);
+const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}};
+
+let CFG=BUILTIN,list=[],randomPick=null;
+let players=[],meta=[],solo=-1,soundCam=-1,patrolT=null,apiReady=false;
+const wall=document.getElementById("wall");
+const $=id=>document.getElementById(id);
+const toastEl=$("toast");
+let toastT;function toast(t){toastEl.textContent=t;toastEl.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove("show"),1800)}
+
+async function loadCfg(fresh){
+  for(const u of CAMS_URLS){try{const r=await fetch(u+(fresh?"?t="+Date.now():""),{cache:fresh?"no-store":"default"});if(r.ok){const j=await r.json();if(j&&Array.isArray(j.cities))return j}}catch(e){}}
+  return null;
+}
+const allCams=()=>CFG.cities.flatMap(c=>c.cams.map(x=>({...x,city:c.name,tz:c.tz})));
+const fromMine=c=>{const t=c.id.startsWith("tfl:");return{type:t?"tfl":"yt",id:t?"":c.id,tfl:t?c.id.slice(4):"",name:c.label||"",city:"",tz:"Europe/London"}};
+function currentList(){
+  if(S.view==="mine")return S.cams.map(fromMine);
+  if(S.view==="random"){if(!randomPick)reroll(false);return randomPick}
+  const name=S.view.slice(5),c=CFG.cities.find(x=>x.name===name)||CFG.cities[0];
+  return c.cams.map(x=>({...x,city:c.name,tz:c.tz}));
+}
+function reroll(rebuild=true){const a=allCams();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}randomPick=a.slice(0,4);if(rebuild)build()}
+
+/* ---------- YouTube IFrame API ---------- */
+const tag=document.createElement("script");tag.src="https://www.youtube.com/iframe_api";document.head.appendChild(tag);
+window.onYouTubeIframeAPIReady=()=>{apiReady=true;makePlayers()};
+
+function renderCities(){
+  const v=S.view;
+  $("cities").innerHTML=CFG.cities.map(c=>`<button data-city="${esc(c.name)}" class="${v==="city:"+c.name?"on":""}" title="${c.cams.length} camera(s)">${esc(c.name)}</button>`).join("")+
+    `<button data-city="__random" class="rand ${v==="random"?"on":""}" title="Random (R)">Random</button><button data-city="__mine" class="${v==="mine"?"on":""}">My cams</button>`;
+}
+$("cities").addEventListener("click",e=>{const b=e.target.closest("[data-city]");if(!b)return;const c=b.dataset.city;
+  if(patrolOn())setPatrol(false);
+  if(c==="__random"){S.view="random";reroll(false)}else if(c==="__mine")S.view="mine";else S.view="city:"+c;
+  save();build();toast(c==="__random"?"Random cameras":c==="__mine"?"My cameras":c)});
+
+function build(){
+  players.forEach(p=>{try{p&&p.destroy&&p.destroy()}catch(e){}});players=[];meta=[];
+  list=currentList();renderCities();
+  if(!list.length){
+    const name=S.view.startsWith("city:")?S.view.slice(5):"";
+    wall.innerHTML=`<div class="cam" style="grid-column:1/-1;grid-row:1/-1;cursor:default"><div class="empty"><b>${esc(name||"No cameras")}: NO LIVE CAMERA</b><small>No public live street camera was found for this city. Add one under Settings → My cameras if you find a YouTube live or TfL camera.</small></div></div>`;
+    solo=-1;applyLayout();return;
+  }
+  wall.innerHTML=list.map((c,i)=>`
+  <div class="cam" data-i="${i}" tabindex="0">
+    <div class="vid">${c.type==="tfl"?`<video muted playsinline autoplay loop preload="auto"></video>`:`<div class="yt"><div id="p${i}"></div></div>`}</div>
+    <div class="nosig"><canvas width="160" height="90"></canvas><b>NO SIGNAL</b><small>CAM ${String(i+1).padStart(2,"0")} - reconnecting</small></div>
+    <canvas class="fx noise" width="160" height="90"></canvas>
+    <div class="fx scan"></div><div class="fx roll" style="animation-delay:-${i*1.7}s"></div><div class="fx vig"></div>
+    <div class="hud">
+      <div class="row"><span>CAM ${String(i+1).padStart(2,"0")}${c.city?` <span class="city">${esc(c.city.toUpperCase())}</span>`:""}</span><span class="rec"><span class="lag" data-lag="${i}">…</span><span class="r"><i></i>REC</span></span></div>
+      <div class="bot">
+        <div class="row"><span class="loc">${esc(c.name||"")}</span><span class="snd" data-snd="${i}">${c.type==="tfl"?"NO AUDIO":"SOUND OFF"}</span></div>
+        <div class="row"><span class="clk" data-tz="${esc(c.tz||"Europe/London")}"></span><span data-q="${i}">${c.type==="tfl"?"TfL":"25 FPS"}</span></div>
+      </div>
+    </div>
+    <div class="tools">
+      ${c.type==="tfl"?"":`<button data-a="sound" data-i="${i}">Sound</button><input type="range" min="0" max="100" value="60" data-a="vol" data-i="${i}" aria-label="Volume camera ${i+1}">`}
+      <button data-a="live" data-i="${i}">${c.type==="tfl"?"Refresh":"Live"}</button>
+      <button data-a="reload" data-i="${i}">Reload</button>
+      <button data-a="big" data-i="${i}">Big</button>
+      ${c.type==="tfl"?`<a href="https://tfl.gov.uk/traffic/status/" target="_blank" rel="noopener">TfL</a>`:`<a href="https://www.youtube.com/watch?v=${encodeURIComponent(c.id)}" target="_blank" rel="noopener">YouTube</a>`}
+    </div>
+  </div>`).join("");
+  list.forEach(c=>meta.push({type:c.type,live:null,down:false,since:Date.now(),state:-1}));
+  soundCam=-1;solo=-1;
+  wall.querySelectorAll(".cam").forEach((el,i)=>{if(list[i].type==="tfl")startTfl(i)});
+  applyLayout();applyLook();tick();noise();
+  if(apiReady)makePlayers();
+}
+
+/* TfL JamCams: ~10 s clips that TfL replaces every few minutes */
+function startTfl(i){
+  const el=wall.querySelectorAll(".cam")[i],v=el?.querySelector("video"),c=list[i];if(!v)return;
+  const load=()=>{v.src=tflUrl(c.tfl)+"?t="+Date.now();v.play().catch(()=>{})};
+  v.onplaying=()=>{meta[i].down=false;setDown(i,false);meta[i].state=1};
+  v.onerror=()=>{meta[i].down=true;setDown(i,true);setTimeout(load,60000)};
+  const timer=setInterval(load,150000);
+  players[i]={type:"tfl",reload:load,destroy(){clearInterval(timer);v.removeAttribute("src");v.load()}};
+  load();
+}
+
+function makePlayers(){
+  list.forEach((c,i)=>{
+    if(c.type!=="yt"||players[i])return;
+    const el=document.getElementById("p"+i);if(!el)return;
+    const pv={autoplay:1,mute:1,controls:0,modestbranding:1,rel:0,iv_load_policy:3,playsinline:1,disablekb:1,fs:0};
+    if(location.protocol.startsWith("http"))pv.origin=location.origin;
+    players[i]=new YT.Player(el,{videoId:c.id,playerVars:pv,events:ytEvents(i)});
+  });
+}
+function ytEvents(i){return{
+  // loadVideoById joins a live stream at its live edge; the first load sometimes starts far back in the stream's history
+  onReady:e=>{e.target.mute();e.target.setVolume(60);reload(i)},
+  onStateChange:e=>{const m=meta[i];if(!m)return;m.state=e.data;
+    if(e.data===1){m.down=false;m.since=Date.now();setDown(i,false);
+      if(m.joins===1&&!m.second){m.second=true;setTimeout(()=>reload(i),6000)}}
+    if(e.data===0){if(m.live)heal(i,"ended");else{e.target.seekTo(0,true);e.target.playVideo()}}
+  },
+  onError:e=>{const m=meta[i];m.down=true;setDown(i,true);heal(i,"error "+e.data)}
+}}
+
+/* self-heal: look for the channel's new live stream */
+async function heal(i,why){
+  const m=meta[i],c=list[i];if(!m||!c||m.healing)return;m.healing=true;
+  const sm=wall.querySelectorAll(".cam")[i]?.querySelector(".nosig small");if(sm)sm.textContent="looking for a new live stream…";
+  try{
+    const fresh=await loadCfg(true);
+    if(fresh){CFG=fresh;const nc=fresh.cities.flatMap(x=>x.cams).find(x=>x.type==="yt"&&x.channel&&x.channel===c.channel&&x.match===c.match);
+      if(nc&&nc.id!==c.id){c.id=nc.id;c.channelId=nc.channelId||c.channelId;reload(i);toast(`CAM ${i+1}: new live stream found`);return}}
+    // single-camera channels: ask YouTube for whatever is live on the channel now
+    if(c.channelId&&!m.viaChannel){m.viaChannel=true;useChannel(i);return}
+    if(sm)sm.textContent="stream offline - checking again soon";
+    setTimeout(()=>reload(i),60000);
+  }finally{setTimeout(()=>{m.healing=false},30000)}
+}
+function useChannel(i){
+  const c=list[i],old=players[i];try{old&&old.destroy()}catch(e){}
+  const box=wall.querySelectorAll(".cam")[i]?.querySelector(".yt");if(!box)return;
+  const o=location.protocol.startsWith("http")?"&origin="+encodeURIComponent(location.origin):"";
+  box.innerHTML=`<iframe id="p${i}" allow="autoplay; encrypted-media" src="https://www.youtube.com/embed/live_stream?channel=${encodeURIComponent(c.channelId)}&autoplay=1&mute=1&controls=0&modestbranding=1&playsinline=1&enablejsapi=1${o}"></iframe>`;
+  players[i]=new YT.Player("p"+i,{events:{...ytEvents(i),onReady:e=>{e.target.mute();e.target.playVideo();const d=e.target.getVideoData?.();if(d&&d.video_id)c.id=d.video_id}}});
+}
+
+function setDown(i,on){wall.querySelectorAll(".cam")[i]?.classList.toggle("down",on)}
+function goLive(i){reload(i)}
+function reload(i){const p=players[i],c=list[i];if(!p||!c)return;const m=meta[i];
+  if(p.type==="tfl"){p.reload();return}
+  if(m){m.base=null;m.loadAt=Date.now();m.joins=(m.joins||0)+1}
+  try{p.loadVideoById(c.id);if(soundCam!==i)p.mute()}catch(e){}}
+
+/* status, drift, watchdog, quality readout */
+setInterval(()=>{
+  players.forEach((p,i)=>{
+    const m=meta[i],b=wall.querySelector(`[data-lag="${i}"]`);if(!p||!m||!b)return;
+    if(p.type==="tfl"){b.textContent="CLIP";b.className="lag vod";b.title="TfL camera: short clip, refreshed every few minutes";return}
+    if(!p.getVideoData)return;
+    let vd={};try{vd=p.getVideoData()||{}}catch(e){}
+    if(typeof vd.isLive==="boolean")m.live=vd.isLive;
+    try{const q=p.getPlaybackQuality&&p.getPlaybackQuality();const qe=wall.querySelector(`[data-q="${i}"]`);if(qe&&q&&QNAME[q])qe.textContent=QNAME[q]}catch(e){}
+    let lag=0;try{lag=Math.max(0,p.getDuration()-p.getCurrentTime())}catch(e){}
+    if(m.live===false){b.textContent="VOD";b.className="lag vod"}
+    else if(m.live){
+      const now=Date.now();
+      if(m.base==null){if(m.state===1&&now-(m.loadAt||0)>5000)m.base=lag;b.textContent="LIVE";b.className="lag"}
+      else{const drift=Math.max(0,lag-m.base),late=drift>12;
+        b.textContent=late?`-${Math.round(drift)}s`:"LIVE";b.className="lag"+(late?" late":"");
+        if(S.autoLive&&drift>30&&now-(m.lastAuto||0)>60000){m.lastAuto=now;reload(i)}}
+    }else{b.textContent="…";b.className="lag vod"}
+    const st=m.state,camEl=wall.querySelectorAll(".cam")[i];
+    if(!camEl||camEl.classList.contains("hide")){m.since=Date.now();return}
+    if(st===1){m.since=Date.now();if(m.down){m.down=false;setDown(i,false)}}
+    else if(Date.now()-m.since>25000&&st!==2){m.down=true;setDown(i,true);m.since=Date.now();heal(i,"stalled")}
+  });
+},2000);
+
+let lastRejoin=Date.now();
+setInterval(()=>{if(S.rejoinMin&&Date.now()-lastRejoin>S.rejoinMin*60000){lastRejoin=Date.now();players.forEach((p,i)=>setTimeout(()=>reload(i),i*1500))}},30000);
+// pick up IDs found by the hourly auto-finder
+setInterval(async()=>{const f=await loadCfg(true);if(!f)return;CFG=f;if(S.view.startsWith("city:")){list.forEach((c,i)=>{if(c.type!=="yt")return;const nc=f.cities.flatMap(x=>x.cams).find(x=>x.channel===c.channel&&x.match===c.match&&x.name===c.name);if(nc&&nc.id!==c.id){c.id=nc.id;reload(i)}})}},600000);
+
+/* ---------- layout ---------- */
+function dims(n){
+  const L=S.layout;
+  if(solo>=0||n<=1)return{c:1,r:1};
+  if(L==="grid2")return{c:2,r:2};
+  if(L==="grid3")return{c:3,r:3};
+  if(L==="row")return{c:n,r:1};
+  if(L==="1+3")return{c:4,r:3,big:"1+3"};
+  if(L==="1+5")return{c:3,r:3,big:"1+5"};
+  if(n===2)return{c:2,r:1};if(n<=4)return{c:2,r:2};if(n<=6)return{c:3,r:2};return{c:3,r:3};
+}
+let lastAR=[16,9];
+function applyLayout(){
+  const cams=[...wall.querySelectorAll(".cam[data-i]")],n=cams.length,d=dims(n);
+  cams.forEach((c,i)=>{c.style.gridArea="";c.classList.toggle("hide",solo>=0?i!==solo:false)});
+  let cw=d.c*16,rh=d.r*9;
+  if(d.big==="1+3"){wall.style.gridTemplateColumns="3fr 1fr";wall.style.gridTemplateRows="repeat(3,1fr)";cw=64;rh=27;
+    if(cams[0])cams[0].style.gridArea="1 / 1 / 4 / 2";cams.forEach((c,i)=>{if(i>3)c.classList.add("hide")})}
+  else if(d.big==="1+5"){wall.style.gridTemplateColumns="repeat(3,1fr)";wall.style.gridTemplateRows="repeat(3,1fr)";
+    if(cams[0])cams[0].style.gridArea="1 / 1 / 3 / 3";cams.forEach((c,i)=>{if(i>5)c.classList.add("hide")})}
+  else{wall.style.gridTemplateColumns=`repeat(${d.c},1fr)`;wall.style.gridTemplateRows=`repeat(${d.r},1fr)`;
+    if(solo<0)cams.forEach((c,i)=>{if(i>=d.c*d.r)c.classList.add("hide")})}
+  sizeWall(cw,rh);
+  $("bLayout").textContent="Layout: "+LAYOUTS[S.layout];
+}
+function sizeWall(cw,rh){
+  lastAR=[cw,rh];
+  if(!S.fit){wall.style.width="100vw";wall.style.height="100vh";return}
+  const vw=innerWidth,vh=innerHeight,ar=cw/rh;
+  let w=vw,h=vw/ar;if(h>vh){h=vh;w=vh*ar}
+  wall.style.width=Math.floor(w)+"px";wall.style.height=Math.floor(h)+"px";
+}
+addEventListener("resize",()=>sizeWall(...lastAR));
+
+/* ---------- clocks, noise, glitch ---------- */
+const fmts={};
+function fmtFor(tz){const k=S.tz==="local"?"local":tz;if(!fmts[k]){const o={day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false};if(k!=="local")o.timeZone=k;fmts[k]=new Intl.DateTimeFormat("en-GB",o)}return fmts[k]}
+function tick(){const d=new Date();document.querySelectorAll(".clk").forEach(c=>c.textContent=fmtFor(c.dataset.tz||"Europe/London").format(d).replace(",",""))}
+setInterval(tick,1000);
+function noise(){
+  document.querySelectorAll("canvas.noise,.cam.down .nosig canvas").forEach(c=>{
+    const x=c.getContext("2d"),d=x.createImageData(c.width,c.height);
+    for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}
+    x.putImageData(d,0,0);
+  });
+}
+const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+if(!still)setInterval(()=>{if(S.grain||document.querySelector(".cam.down"))noise()},90);
+if(!still)setInterval(()=>{if(!S.grain)return;const cams=[...wall.querySelectorAll(".cam[data-i]:not(.hide)")];if(!cams.length)return;const c=cams[Math.floor(Math.random()*cams.length)];c.classList.add("glitch");setTimeout(()=>c.classList.remove("glitch"),120+Math.random()*180)},4000);
+
+/* ---------- look / view / quality ---------- */
+const imgFilter=()=>`${LOOKF[S.look]||""} brightness(${S.bright/100}) contrast(${S.contrast/100}) saturate(${S.sat/100})`.trim();
+function applyLook(){
+  document.body.classList.toggle("fit",S.fit);document.body.classList.toggle("grain",S.grain);document.body.classList.toggle("nohud",!S.hud);
+  const f=imgFilter();document.querySelectorAll(".vid").forEach(v=>{v.style.filter=f;v.style.setProperty("--q",QUALS[S.qual][1])});
+  $("bLook").textContent="Look: "+LOOKS[S.look];
+  $("bFit").textContent="View: "+(S.fit?"Fit":"Fill");
+  $("bQual").textContent="Quality: "+QUALS[S.qual][0];
+  sizeWall(...lastAR);save();renderDrawer();
+}
+function setQual(q){S.qual=q;applyLook();
+  const want={low:"small",auto:"default",hd:"hd1080",max:"highres"}[q];
+  players.forEach(p=>{try{p.setPlaybackQuality&&p.setPlaybackQuality(want)}catch(e){}});
+  toast("Quality: "+QUALS[q][0])}
+
+/* ---------- sound ---------- */
+function setSound(i){
+  players.forEach((p,j)=>{if(!p||p.type==="tfl")return;try{if(j===i){p.unMute();p.playVideo()}else p.mute()}catch(e){}});
+  soundCam=i;
+  document.querySelectorAll("[data-snd]").forEach(s=>{const k=+s.dataset.snd;if(list[k]?.type==="tfl")return;const on=k===i;s.textContent=on?"SOUND ON":"SOUND OFF";s.classList.toggle("on",on)});
+  document.querySelectorAll('.tools [data-a="sound"]').forEach(b=>b.classList.toggle("on",+b.dataset.i===i));
+}
+
+/* ---------- solo / patrol ---------- */
+function show(i){solo=i;applyLayout()}
+function step(d){const n=list.length;if(!n)return;show(((solo<0?(d>0?-1:0):solo)+d+n)%n)}
+function setPatrol(on){
+  clearInterval(patrolT);patrolT=null;document.body.classList.toggle("patrol",on);
+  $("bPatrol").classList.toggle("on",on);
+  if(on){step(1);patrolT=setInterval(()=>step(1),S.patrolSecs*1000);toast(`Patrol every ${S.patrolSecs}s`)}
+}
+const patrolOn=()=>!!patrolT;
+function nextCity(){const names=CFG.cities.map(c=>"city:"+c.name).concat(["random","mine"]);const k=names.indexOf(S.view);S.view=names[(k+1)%names.length];if(S.view==="random")reroll(false);save();build();toast(S.view.startsWith("city:")?S.view.slice(5):S.view==="random"?"Random cameras":"My cameras")}
+
+/* ---------- events ---------- */
+wall.addEventListener("click",e=>{
+  const t=e.target.closest("[data-a]");
+  if(t){e.stopPropagation();const i=+t.dataset.i,a=t.dataset.a;
+    if(a==="sound")setSound(soundCam===i?-1:i);
+    else if(a==="live"){goLive(i);toast(`CAM ${i+1} ${list[i]?.type==="tfl"?"refreshed":"live"}`)}
+    else if(a==="reload"){reload(i);toast(`CAM ${i+1} reloading`)}
+    else if(a==="big"){if(patrolOn())setPatrol(false);show(solo===i?-1:i)}
+    return}
+  if(e.target.closest(".tools"))return;
+  const c=e.target.closest(".cam[data-i]");if(!c)return;
+  if(matchMedia("(hover: none)").matches&&!c.classList.contains("touch")){wall.querySelectorAll(".touch").forEach(x=>x.classList.remove("touch"));c.classList.add("touch");return}
+  if(patrolOn())setPatrol(false);const i=+c.dataset.i;show(solo===i?-1:i);
+});
+wall.addEventListener("input",e=>{const t=e.target;if(t.dataset.a==="vol"){const p=players[+t.dataset.i];try{p.setVolume(+t.value)}catch(x){}}});
+
+$("bLook").onclick=()=>{const k=Object.keys(LOOKS);S.look=k[(k.indexOf(S.look)+1)%k.length];applyLook()};
+$("bFit").onclick=()=>{S.fit=!S.fit;applyLook()};
+$("bQual").onclick=()=>{const k=Object.keys(QUALS);setQual(k[(k.indexOf(S.qual)+1)%k.length])};
+$("bLayout").onclick=()=>{const k=Object.keys(LAYOUTS);S.layout=k[(k.indexOf(S.layout)+1)%k.length];solo=-1;applyLayout();save();renderDrawer()};
+$("bPatrol").onclick=()=>setPatrol(!patrolOn());
+$("bLive").onclick=()=>{players.forEach((p,i)=>goLive(i));toast("All cameras live")};
+$("bGrid").onclick=()=>{if(patrolOn())setPatrol(false);show(-1)};
+const full=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())?.catch?.(()=>{})};
+$("bFull").onclick=full;
+$("bSet").onclick=()=>$("drawer").classList.toggle("open");
+$("dClose").onclick=()=>$("drawer").classList.remove("open");
+$("bHelp").onclick=()=>$("help").classList.add("open");
+$("help").onclick=()=>$("help").classList.remove("open");
+
+let hideT;function poke(){document.body.classList.add("ui");clearTimeout(hideT);hideT=setTimeout(()=>document.body.classList.remove("ui"),2500)}
+addEventListener("mousemove",poke);addEventListener("touchstart",poke);poke();
+
+addEventListener("keydown",e=>{
+  if(e.target.matches("input,textarea,select"))return;
+  if($("help").classList.contains("open")){$("help").classList.remove("open");return}
+  const k=e.key.toLowerCase();
+  if(/^[1-9]$/.test(e.key)){const i=+e.key-1;if(i<list.length){if(patrolOn())setPatrol(false);show(solo===i?-1:i)}}
+  else if(k==="escape"){if($("drawer").classList.contains("open"))$("drawer").classList.remove("open");else{if(patrolOn())setPatrol(false);show(-1)}}
+  else if(k==="arrowright")step(1);else if(k==="arrowleft")step(-1);
+  else if(k==="f")full();
+  else if(k==="v")$("bFit").click();else if(k==="m")$("bLook").click();else if(k==="y")$("bLayout").click();else if(k==="q")$("bQual").click();
+  else if(k==="c")nextCity();
+  else if(k==="r"){S.view="random";reroll(false);save();build();toast("Random cameras")}
+  else if(k==="g"){S.grain=!S.grain;applyLook()}
+  else if(k==="h"){S.hud=!S.hud;applyLook()}
+  else if(k==="p")setPatrol(!patrolOn());
+  else if(k==="l")$("bLive").click();
+  else if(k==="n")setSound(-1);
+  else if(k==="s")$("bSet").click();
+  else if(e.key==="?")$("help").classList.add("open");
+});
+
+/* ---------- settings drawer ---------- */
+const optBtns=(items,cur,attr)=>items.map(([v,l])=>`<button data-${attr}="${esc(v)}" class="${String(v)===String(cur)?"on":""}">${esc(l)}</button>`).join("");
+let adding=false;
+function renderDrawer(){
+  $("camList").innerHTML=S.cams.map((c,i)=>`<div class="camrow">
+    <span>${String(i+1).padStart(2,"0")}</span>
+    <div class="f"><input type="text" data-lbl="${i}" value="${esc(c.label||"")}" placeholder="Address, e.g. OXFORD ST, W1" aria-label="Camera ${i+1} name">
+    <input type="text" data-url="${i}" value="${esc(c.id)}" placeholder="YouTube link, video ID or tfl:00001.07450" aria-label="Camera ${i+1} link"></div>
+    <div class="b"><button data-mv="${i}" data-d="-1" aria-label="Move up">↑</button><button data-mv="${i}" data-d="1" aria-label="Move down">↓</button><button data-rm="${i}" aria-label="Remove">✕</button></div>
+  </div>`).join("");
+  if(adding)$("camList").insertAdjacentHTML("beforeend",`<div class="camrow"><span>${String(S.cams.length+1).padStart(2,"0")}</span>
+    <div class="f"><input type="text" id="newLbl" placeholder="Address, e.g. OXFORD ST, W1" aria-label="New camera name"><input type="text" id="newUrl" placeholder="YouTube link, video ID or tfl:00001.07450" aria-label="New camera link"></div>
+    <div class="b"><button data-addok="1">Add</button><button data-addno="1" aria-label="Cancel">✕</button></div></div>`);
+  $("addCam").disabled=S.cams.length>=MAX||adding;
+  $("layoutOpts").innerHTML=optBtns(Object.entries(LAYOUTS),S.layout,"layout");
+  $("qualOpts").innerHTML=optBtns(Object.entries(QUALS).map(([k,v])=>[k,v[0]]),S.qual,"qual");
+  $("viewOpts").innerHTML=optBtns([["fit","Fit (whole frame)"],["fill","Fill (crop)"]],S.fit?"fit":"fill","view")+optBtns([["hud","Labels "+(S.hud?"on":"off")],["grain","Grain "+(S.grain?"on":"off")]],"","tog");
+  $("lookOpts").innerHTML=optBtns(Object.entries(LOOKS),S.look,"look");
+  $("sliders").innerHTML=[["bright","Brightness"],["contrast","Contrast"],["sat","Colour"]].map(([k,l])=>`<label class="lab"><span>${l}</span><span id="v_${k}">${S[k]}%</span></label><input type="range" min="50" max="160" value="${S[k]}" data-sl="${k}" aria-label="${l}">`).join("");
+  $("clockOpts").innerHTML=optBtns([["camera","Camera's own city time"],["local","My local time"]],S.tz,"tz");
+  $("liveOpts").innerHTML=optBtns([["on","Auto sync on"],["off","Auto sync off"]],S.autoLive?"on":"off","al")+`<span style="flex-basis:100%;color:#bbb;margin-top:4px">Re-join live every</span>`+optBtns([[0,"Off"],[15,"15 min"],[30,"30 min"],[60,"1 hour"]],S.rejoinMin,"rj");
+  $("patrolOpts").innerHTML=optBtns([[5,"5s"],[10,"10s"],[20,"20s"],[30,"30s"],[60,"1 min"]],S.patrolSecs,"ps")+`<button id="patrolGo">${patrolOn()?"Stop patrol":"Start patrol"}</button>`;
+  $("patrolGo").onclick=()=>{setPatrol(!patrolOn());renderDrawer()};
+}
+const drawer=$("drawer");
+const mineChanged=()=>{save();if(S.view==="mine")build();renderDrawer()};
+drawer.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.layout){S.layout=d.layout;solo=-1;applyLayout();save();renderDrawer()}
+  else if(d.qual)setQual(d.qual);
+  else if(d.view){S.fit=d.view==="fit";applyLook()}
+  else if(d.tog){S[d.tog]=!S[d.tog];applyLook()}
+  else if(d.look){S.look=d.look;applyLook()}
+  else if(d.tz){S.tz=d.tz;tick();save();renderDrawer()}
+  else if(d.al){S.autoLive=d.al==="on";save();renderDrawer()}
+  else if(d.rj!==undefined){S.rejoinMin=+d.rj;lastRejoin=Date.now();save();renderDrawer()}
+  else if(d.ps){S.patrolSecs=+d.ps;save();if(patrolOn())setPatrol(true);renderDrawer()}
+  else if(d.addok){const id=idOf($("newUrl").value);if(!id){toast("Not a YouTube or TfL link");return}S.cams.push({id,label:($("newLbl").value||`CAMERA ${S.cams.length+1}`).toUpperCase()});adding=false;mineChanged();toast("Camera added to My cams")}
+  else if(d.addno){adding=false;renderDrawer()}
+  else if(d.mv!==undefined){const i=+d.mv,j=i+ +d.d;if(j<0||j>=S.cams.length)return;[S.cams[i],S.cams[j]]=[S.cams[j],S.cams[i]];mineChanged()}
+  else if(d.rm!==undefined){if(S.cams.length<=1){toast("Keep at least one camera");return}S.cams.splice(+d.rm,1);mineChanged()}
+});
+drawer.addEventListener("input",e=>{const t=e.target;
+  if(t.dataset.sl){S[t.dataset.sl]=+t.value;$("v_"+t.dataset.sl).textContent=t.value+"%";const f=imgFilter();document.querySelectorAll(".vid").forEach(v=>v.style.filter=f);save()}
+});
+drawer.addEventListener("change",e=>{const t=e.target;
+  if(t.dataset.lbl!==undefined){const i=+t.dataset.lbl;S.cams[i].label=t.value.toUpperCase();save();if(S.view==="mine"){const l=wall.querySelectorAll(".loc")[i];if(l)l.textContent=S.cams[i].label}}
+  else if(t.dataset.url!==undefined){const i=+t.dataset.url,id=idOf(t.value);if(!id){toast("Not a YouTube or TfL link");t.value=S.cams[i].id;return}if(id!==S.cams[i].id){S.cams[i].id=id;mineChanged();toast(`CAM ${i+1} changed`)}}
+});
+$("addCam").onclick=()=>{if(S.cams.length>=MAX)return;adding=true;renderDrawer();$("newUrl")?.focus()};
+$("bulkAdd").onclick=()=>{const ids=$("bulk").value.split(/\s+/).map(idOf).filter(Boolean);let added=0;for(const id of ids){if(S.cams.length>=MAX)break;S.cams.push({id,label:`CAMERA ${S.cams.length+1}`});added++}
+  $("bulk").value="";if(added)mineChanged();toast(added?`${added} camera(s) added to My cams`:"No YouTube or TfL links found")};
+$("imgReset").onclick=()=>{S.bright=S.contrast=S.sat=100;applyLook()};
+$("share").onclick=async()=>{
+  const base=location.origin+location.pathname;
+  const u=S.view.startsWith("city:")?base+"?city="+encodeURIComponent(S.view.slice(5)):base+"?cams="+list.map(c=>(c.type==="tfl"?"tfl:"+c.tfl:c.id)+"~"+encodeURIComponent(c.name||"")).join(",");
+  try{await navigator.clipboard.writeText(u);toast("Share link copied")}catch(e){prompt("Copy this link",u)}};
+$("resetAll").onclick=()=>{try{localStorage.removeItem(SKEY);localStorage.removeItem("london-cctv-feeds")}catch(e){}location.href=location.origin+location.pathname};
+
+window.cctvDebug=()=>players.map((p,i)=>{try{if(p.type==="tfl")return{i,type:"tfl"};return{i,state:p.getPlayerState(),id:(p.getVideoData()||{}).video_id,live:(p.getVideoData()||{}).isLive,q:p.getPlaybackQuality(),meta:meta[i]}}catch(e){return{i,err:String(e)}}});
+
+/* ---------- start ---------- */
+build();
+loadCfg(false).then(f=>{if(f&&f.updated!==CFG.updated){CFG=f;if(S.view!=="mine")build();else renderCities()}});
+}
+
+</script>
+</body>
+</html>
