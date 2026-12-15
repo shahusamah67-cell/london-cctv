@@ -207,26 +207,26 @@ body.patrol #patrolBadge{display:block}
 <script>
 {
 /* ---------- data ---------- */
-const BUILTIN={"updated":"2026-12-15T10:05:00Z","note":"YouTube cameras: 'channel' + 'match' are used by the hourly auto-finder to keep 'id' pointing at the channel's current live stream. Cities with hidden:true are tracked but not shown as city buttons.","cities":[{"name":"London","tz":"Europe/London","cams":[{"name":"NOTTING HILL GATE, W11","type":"yt","id":"PG_o_ENLQVQ","channel":"@NottingHillGateCam","match":"Notting Hill","channelId":"UC4-aIBtpNAPqEcMhAyFN6iQ"},{"name":"ABBEY ROAD CROSSING, NW8","type":"yt","id":"zMCea32gpmg","channel":"@earthcam","match":"Abbey Road","channelId":"UC6qrG3W8SMK0jior2olka3g"},{"name":"LONDON BRIDGE & GOLDEN HINDE, SE1","type":"yt","id":"P-NlDyi02LM","channel":"@BeachLifeCams","match":"London Bridge"},{"name":"TOWER BRIDGE, SE1","type":"yt","id":"83sCcioKwWk","channel":"@BeachLifeCams","match":"Tower Bridge"}]},{"name":"Las Vegas","tz":"America/Los_Angeles","cams":[{"name":"FREMONT STREET (CAMERA 2), DOWNTOWN","type":"yt","id":"uaIhqF1hz0I","channel":"@JustinClouse","match":"CAMERA 2"},{"name":"FREMONT STREET EXPERIENCE, DOWNTOWN","type":"yt","id":"ZvYvZLfPatQ","channel":"@JustinClouse","match":"24/7 LIVE CAM"},{"name":"LAS VEGAS STRIP","type":"yt","id":"i_zHnBgVPeQ","channel":"@LVsphere","match":"Strip"},{"name":"AERIE VIEW, LAS VEGAS","type":"yt","id":"TKFGGr8UpaU","channel":"@AESignage","match":"Aerie"}]},{"name":"Amsterdam","tz":"Europe/Amsterdam","cams":[{"name":"DAM SQUARE (DE DAM)","type":"yt","id":"Gd9d4q6WvUY","channel":"@Now4Rent","match":"De Dam"},{"name":"DAMRAK / BEURSPLEIN","type":"yt","id":"43qH0tDA6lM","channel":"@WebCamNL_LIVE2","match":"damrak"},{"name":"CENTRAL STATION ROOFTOP VIEW","type":"yt","id":"9Pm6Ji6tm7s","channel":"@moevenpickamsterdam","match":"Central Station"},{"name":"STATIONSEILAND, CENTRAL STATION","type":"yt","id":"1phWWCgzXgM","channel":"@Bouwwebcam","match":"Stationseiland"}]},{"name":"Tokyo","tz":"Asia/Tokyo","cams":[{"name":"SHIBUYA SCRAMBLE CROSSING, SHIBUYA","type":"yt","id":"dfVK7ld38Ys","channel":"@FNNnewsCH","match":"渋谷"},{"name":"CENTER GAI (ABC-MART), SHIBUYA","type":"yt","id":"3behx6F6A_U","channel":"@shibuyatelevision","match":"センター街"},{"name":"KABUKICHO, SHINJUKU","type":"yt","id":"DjdUEyjx8GM","channel":"@kabukicho-1","match":"歌舞伎町"},{"name":"OGADO CROSSING, SHINJUKU","type":"yt","id":"6dp-bvQ7RWo","channel":"@livetokyoshinjukulivech5482","match":"大ガード"}]},{"name":"New York","tz":"America/New_York","cams":[{"name":"TIMES SQUARE NORTH, MANHATTAN","type":"yt","id":"ZxCeWQ3Lcig","channel":"@earthcam","match":"Times Square North","channelId":"UC6qrG3W8SMK0jior2olka3g"},{"name":"TIMES SQUARE CROSSROADS, MANHATTAN","type":"yt","id":"KHy_n-EMWY8","channel":"@earthcam","match":"Times Square Crossroads","channelId":"UC6qrG3W8SMK0jior2olka3g"},{"name":"HERALD SQUARE, 34TH ST & BROADWAY","type":"yt","id":"hWcg3CuCEYA","channel":"@earthcam","match":"Herald Square","channelId":"UC6qrG3W8SMK0jior2olka3g"},{"name":"WEST VILLAGE, MANHATTAN","type":"yt","id":"CDEONENucM8","channel":"@nycphotog2006","match":"West Village","channelId":"UCqpgolcBzFC_JKGDvm8dfNw"}]},{"name":"Manchester","tz":"Europe/London","cams":[{"name":"DEANSGATE, MANCHESTER CITY CENTRE","type":"yt","id":"l-FmPD8_xGI","channel":"@manchesterukwebcams4303","match":"Manchester","channelId":"UCYDixE4-I_sFX3T2he11ZcA"}],"hidden":true}]};
+const BUILTIN={"updated":"2026-12-15T11:00:00Z","note":"YouTube cameras: 'channel' + 'match' are used by the hourly auto-finder to keep 'id' pointing at the channel's current live stream. Cities with hidden:true are tracked but not shown as city buttons.","cities":[{"name":"Tokyo","tz":"Asia/Tokyo","cams":[{"name":"SHIBUYA SCRAMBLE CROSSING, SHIBUYA","type":"yt","id":"dfVK7ld38Ys","channel":"@FNNnewsCH","match":"渋谷"},{"name":"CENTER GAI (ABC-MART), SHIBUYA","type":"yt","id":"3behx6F6A_U","channel":"@shibuyatelevision","match":"センター街"},{"name":"KABUKICHO, SHINJUKU","type":"yt","id":"DjdUEyjx8GM","channel":"@kabukicho-1","match":"歌舞伎町"},{"name":"OGADO CROSSING, SHINJUKU","type":"yt","id":"6dp-bvQ7RWo","channel":"@livetokyoshinjukulivech5482","match":"大ガード"}]},{"name":"Japan 2","tz":"Asia/Tokyo","cams":[{"name":"DOTONBORI, OSAKA","type":"yt","id":"SBZ2KTUSsSA","channel":"@RVJplanet","match":"Osaka Dotonbori"},{"name":"SHINSAIBASHI (UNIQLO), OSAKA","type":"yt","id":"YZMZSqz9fx8","channel":"@FSTNET-ro9cc","match":"心斎橋"},{"name":"SUNSHINE 60-DORI, IKEBUKURO","type":"yt","id":"0HCO9fncu_4","channel":"@サンシャイン60通りライブカメラ","match":"サンシャイン60"},{"name":"AKIHABARA (ONODEN), TOKYO","type":"yt","id":"dntwcO81mX4","channel":"@ch-rz3bx","match":"秋葉原"}]},{"name":"South Korea","tz":"Asia/Seoul","cams":[{"name":"SEOUL STATION PLAZA","type":"yt","id":"C3hW1VrwmNc","channel":"@GiGAeyesLiveTV","match":"서울역광장"},{"name":"HONGDAE STREET, SEOUL","type":"yt","id":"lYoiW-Xefjs","channel":"@hongdaelive","match":"Hongdae"},{"name":"LOTTE WORLD, JAMSIL, SEOUL","type":"yt","id":"GRwcf4_ZDYo","channel":"@GiGAeyesLiveTV","match":"롯데월드"},{"name":"GWANGHWAMUN / GYEONGBOKGUNG, SEOUL","type":"yt","id":"IcTMxC_k57A","channel":"@GiGAeyesLiveTV","match":"경복궁"}]},{"name":"USA","tz":"America/New_York","cams":[{"name":"BOURBON STREET, NEW ORLEANS","type":"yt","id":"xqdukYhcGEU","channel":"@earthcam","match":"New Orleans Street View","tz":"America/Chicago"},{"name":"BOURBON STREET BALCONY, NEW ORLEANS","type":"yt","id":"QxFFjXu_zqs","channel":"@earthcam","match":"New Orleans Balcony","tz":"America/Chicago"},{"name":"TIMES SQUARE CROSSROADS, NEW YORK","type":"yt","id":"KHy_n-EMWY8","channel":"@earthcam","match":"Times Square Crossroads","tz":"America/New_York"},{"name":"FREMONT STREET, LAS VEGAS","type":"yt","id":"uaIhqF1hz0I","channel":"@JustinClouse","match":"CAMERA 2","tz":"America/Los_Angeles"}]},{"name":"My cams (tracked)","tz":"Europe/London","hidden":true,"cams":[{"name":"NOTTING HILL GATE","type":"yt","id":"PG_o_ENLQVQ","channel":"@NottingHillGateCam","match":"Notting Hill","channelId":"UC4-aIBtpNAPqEcMhAyFN6iQ"},{"name":"TOWN QUAY, SOUTHAMPTON","type":"yt","id":"W0hB9CXqPAc","channel":"@SolentShips","match":"Junction Cam"},{"name":"ABBEY ROAD","type":"yt","id":"zMCea32gpmg","channel":"@earthcam","match":"Abbey Road","channelId":"UC6qrG3W8SMK0jior2olka3g"},{"name":"TEMPLE BAR, DUBLIN","type":"yt","id":"3nyPER2kzqk","channel":"@earthcam","match":"Dublin","channelId":"UC6qrG3W8SMK0jior2olka3g"}]},{"name":"Manchester","tz":"Europe/London","cams":[{"name":"DEANSGATE, MANCHESTER CITY CENTRE","type":"yt","id":"l-FmPD8_xGI","channel":"@manchesterukwebcams4303","match":"Manchester","channelId":"UCYDixE4-I_sFX3T2he11ZcA"}],"hidden":true}]};
 const CAMS_URLS=["https://raw.githubusercontent.com/shahusamah67-cell/london-cctv/main/cams.json","cams.json"];
 const DEF=[
- {id:"PG_o_ENLQVQ",label:"NOTTING HILL GATE, W11"},
- {id:"zMCea32gpmg",label:"ABBEY ROAD CROSSING, NW8"},
- {id:"tfl:00001.07450",label:"PICCADILLY CIRCUS, W1"},
- {id:"tfl:00001.06502",label:"TRAFALGAR SQUARE, WC2"}
+ {id:"PG_o_ENLQVQ",label:"LONDON - STREET 01",channel:"@NottingHillGateCam",match:"Notting Hill"},
+ {id:"W0hB9CXqPAc",label:"LONDON - STREET 02",channel:"@SolentShips",match:"Junction Cam"},
+ {id:"zMCea32gpmg",label:"LONDON - STREET 03",channel:"@earthcam",match:"Abbey Road"},
+ {id:"3nyPER2kzqk",label:"LONDON - STREET 04",channel:"@earthcam",match:"Dublin"}
 ];
 const SKEY="london-cctv-settings";
 const MAX=9;
 const LOOKS={color:"Colour",cctv:"CCTV",bw:"B&W",night:"Night vision",thermal:"Thermal"};
 const LOOKF={color:"",cctv:"grayscale(.5) saturate(.7) contrast(1.15)",bw:"grayscale(1) contrast(1.2)",night:"grayscale(1) brightness(1.1) contrast(1.3) sepia(1) hue-rotate(60deg) saturate(2.2)",thermal:"grayscale(1) contrast(1.6) sepia(1) hue-rotate(-50deg) saturate(5) brightness(.95)"};
 const LAYOUTS={auto:"Auto","1+3":"1 big + 3","1+5":"1 big + 5",grid2:"2×2",grid3:"3×3",row:"Side by side"};
-const QUALS={low:["Data saver",.5],p720:["720p (less data)",0],auto:["Auto",1],hd:["HD",2],max:["Max",3]};
+const QUALS={low:["Data saver",.5],p480:["480p (low data)",0],p720:["720p",0],auto:["Auto",1],hd:["HD",2],max:["Max",3]};
 const QNAME={tiny:"144p",small:"240p",medium:"360p",large:"480p",hd720:"720p",hd1080:"1080p",hd1440:"1440p",hd2160:"4K",highres:"4K+"};
 const idOf=u=>{u=String(u||"").trim();let m=u.match(/(?:tfl:|JamCams_|jamcams\.tfl\.gov\.uk\/)(\d{5}\.\d{5})/i);if(m)return"tfl:"+m[1];m=u.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/);return m?m[1]:(/^[\w-]{11}$/.test(u)?u:"")};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const tflUrl=t=>`https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/${t}.mp4`;
 
-let S={cams:DEF.map(c=>({...c})),view:"city:London",look:"color",fit:true,grain:false,hud:true,layout:"auto",bright:100,contrast:100,sat:100,tz:"camera",autoLive:true,patrolSecs:10,rejoinMin:30,qual:"p720"};
+let S={cams:DEF.map(c=>({...c})),view:"mine",look:"color",fit:true,grain:false,hud:true,layout:"auto",bright:100,contrast:100,sat:100,tz:"camera",autoLive:true,patrolSecs:10,rejoinMin:30,qual:"p480"};
 try{const o=JSON.parse(localStorage.getItem(SKEY));if(o&&typeof o==="object")S={...S,...o}}catch(e){}
 if(S.tz!=="local")S.tz="camera";
 if(!QUALS[S.qual])S.qual="auto";
@@ -237,11 +237,15 @@ if(!Array.isArray(S.cams)||!S.cams.length)S.cams=DEF.map(c=>({...c}));
 S.cams=S.cams.slice(0,MAX);
 // one-time: the Manchester camera moved from the city buttons into My cams, hidden until shown in Settings
 if(!S.mig2){S.mig2=true;S.qual="p720"}
+// simplified set: everything at 480p, My cams first; link My cams to the auto-finder so their streams stay current
+if(!S.mig3){S.mig3=true;S.qual="p480";if(S.view!=="mine"&&S.view!=="random")S.view="mine";
+  const T={"PG_o_ENLQVQ":["@NottingHillGateCam","Notting Hill"],"W0hB9CXqPAc":["@SolentShips","Junction Cam"],"zMCea32gpmg":["@earthcam","Abbey Road"],"3nyPER2kzqk":["@earthcam","Dublin"]};
+  S.cams.forEach(c=>{const t=T[c.id];if(t&&!c.channel){c.channel=t[0];c.match=t[1]}})}
 if(!S.mig1){S.mig1=true;if(!S.cams.some(c=>c.id==="l-FmPD8_xGI"||c.channel==="@manchesterukwebcams4303")&&S.cams.length<MAX)S.cams.push({id:"l-FmPD8_xGI",label:"DEANSGATE, MANCHESTER CITY CENTRE",hidden:true,channel:"@manchesterukwebcams4303",match:"Manchester",channelId:"UCYDixE4-I_sFX3T2he11ZcA"})}
 const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}};
 
 let CFG=BUILTIN,list=[],randomPick=null;
-if(S.view.startsWith("city:")&&!CFG.cities.some(c=>!c.hidden&&"city:"+c.name===S.view))S.view="city:London";
+if(S.view.startsWith("city:")&&!CFG.cities.some(c=>!c.hidden&&"city:"+c.name===S.view))S.view="mine";
 let players=[],meta=[],solo=-1,soundCam=-1,patrolT=null,apiReady=false;
 const wall=document.getElementById("wall");
 const $=id=>document.getElementById(id);
@@ -256,14 +260,14 @@ async function loadCfg(fresh){
 // raw GitHub files can be cached for a few minutes, so never let an older list replace a newer one
 const newer=(f,orSame)=>!!(f&&Array.isArray(f.cities)&&(orSame?f.updated>=CFG.updated:f.updated>CFG.updated));
 const shownCities=()=>CFG.cities.filter(c=>!c.hidden);
-const allCams=()=>shownCities().flatMap(c=>c.cams.map(x=>({...x,city:c.name,tz:c.tz})));
+const allCams=()=>shownCities().flatMap(c=>c.cams.map(x=>({...x,city:c.name,tz:x.tz||c.tz})));
 const trackedId=c=>{if(!c.channel)return c.id;const n=CFG.cities.flatMap(x=>x.cams).find(x=>x.channel===c.channel&&x.match===c.match);return n?n.id:c.id};
 const fromMine=(c,k)=>{const t=c.id.startsWith("tfl:");return{_k:k,type:t?"tfl":"yt",id:t?"":trackedId(c),tfl:t?c.id.slice(4):"",name:c.label||"",city:"",tz:c.tz||"Europe/London",channel:c.channel,match:c.match,channelId:c.channelId}};
 function currentList(){
   if(S.view==="mine")return S.cams.map(fromMine).filter((c,k)=>!S.cams[k].hidden);
   if(S.view==="random"){if(!randomPick)reroll(false);return randomPick}
   const name=S.view.slice(5),c=shownCities().find(x=>x.name===name)||shownCities()[0];
-  return c.cams.map(x=>({...x,city:c.name,tz:c.tz}));
+  return c.cams.map(x=>({...x,city:c.name,tz:x.tz||c.tz}));
 }
 function reroll(rebuild=true){const a=allCams().filter(c=>c.type==="yt"); // HD YouTube cameras only
 for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}randomPick=a.slice(0,4);if(rebuild)build()}
@@ -274,8 +278,8 @@ window.onYouTubeIframeAPIReady=()=>{apiReady=true;makePlayers()};
 
 function renderCities(){
   const v=S.view;
-  $("cities").innerHTML=shownCities().map(c=>`<button data-city="${esc(c.name)}" class="${v==="city:"+c.name?"on":""}" title="${c.cams.length} camera(s)">${esc(c.name)}</button>`).join("")+
-    `<button data-city="__random" class="rand ${v==="random"?"on":""}" title="4 random HD cameras from all cities (R)">Random</button><button data-city="__mine" class="${v==="mine"?"on":""}">My cams</button>`;
+  $("cities").innerHTML=`<button data-city="__mine" class="${v==="mine"?"on":""}">My cams</button>`+shownCities().map(c=>`<button data-city="${esc(c.name)}" class="${v==="city:"+c.name?"on":""}" title="${c.cams.length} camera(s)">${esc(c.name)}</button>`).join("")+
+    `<button data-city="__random" class="rand ${v==="random"?"on":""}" title="4 random cameras from all pages (R)">Random</button>`;
 }
 $("cities").addEventListener("click",e=>{const b=e.target.closest("[data-city]");if(!b)return;const c=b.dataset.city;
   if(patrolOn())setPatrol(false);
@@ -471,7 +475,7 @@ function applyLook(){
   sizeWall(...lastAR);save();renderDrawer();
 }
 function setQual(q){S.qual=q;applyLook();
-  const want={low:"small",p720:"hd720",auto:"default",hd:"hd1080",max:"highres"}[q];
+  const want={low:"small",p480:"large",p720:"hd720",auto:"default",hd:"hd1080",max:"highres"}[q];
   players.forEach(p=>{try{p.setPlaybackQuality&&p.setPlaybackQuality(want)}catch(e){}});
   toast("Quality: "+QUALS[q][0])}
 
@@ -480,7 +484,7 @@ function setQual(q){S.qual=q;applyLook();
 function applyQ(){
   document.querySelectorAll(".vid").forEach(v=>{
     let q=QUALS[S.qual][1];
-    if(S.qual==="p720"){const h=v.clientHeight*(devicePixelRatio||1);q=h>0?Math.min(1,Math.max(.2,720/h)):1}
+    const cap={p480:480,p720:720}[S.qual];if(cap){const h=v.clientHeight*(devicePixelRatio||1);q=h>0?Math.min(1,Math.max(.15,cap/h)):1}
     v.style.setProperty("--q",q);
   });
 }
@@ -503,7 +507,7 @@ function setPatrol(on){
   if(on){step(1);patrolT=setInterval(()=>step(1),S.patrolSecs*1000);toast(`Patrol every ${S.patrolSecs}s`)}
 }
 const patrolOn=()=>!!patrolT;
-function nextCity(){const names=shownCities().map(c=>"city:"+c.name).concat(["random","mine"]);const k=names.indexOf(S.view);S.view=names[(k+1)%names.length];if(S.view==="random")reroll(false);save();build();toast(S.view.startsWith("city:")?S.view.slice(5):S.view==="random"?"Random cameras":"My cameras")}
+function nextCity(){const names=["mine"].concat(shownCities().map(c=>"city:"+c.name),["random"]);const k=names.indexOf(S.view);S.view=names[(k+1)%names.length];if(S.view==="random")reroll(false);save();build();toast(S.view.startsWith("city:")?S.view.slice(5):S.view==="random"?"Random cameras":"My cameras")}
 
 /* ---------- events ---------- */
 wall.addEventListener("click",e=>{
