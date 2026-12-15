@@ -484,7 +484,8 @@ function setQual(q){S.qual=q;applyLook();
 function applyQ(){
   document.querySelectorAll(".vid").forEach(v=>{
     let q=QUALS[S.qual][1];
-    const cap={p480:480,p720:720}[S.qual];if(cap){const h=v.clientHeight*(devicePixelRatio||1);q=h>0?Math.min(1,Math.max(.15,cap/h)):1}
+    // YouTube streams one step above the player size, so a 360-pixel-tall player gets 480p
+    const cap={p480:360,p720:540}[S.qual];if(cap){const h=v.clientHeight*(devicePixelRatio||1);q=h>0?Math.min(1,Math.max(.15,cap/h)):1}
     v.style.setProperty("--q",q);
   });
 }
