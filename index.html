@@ -244,9 +244,12 @@ const toastEl=$("toast");
 let toastT;function toast(t){toastEl.textContent=t;toastEl.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove("show"),1800)}
 
 async function loadCfg(fresh){
-  for(const u of CAMS_URLS){try{const r=await fetch(u+(fresh?"?t="+Date.now():""),{cache:fresh?"no-store":"default"});if(r.ok){const j=await r.json();if(j&&Array.isArray(j.cities))return j}}catch(e){}}
-  return null;
+  // read both copies and keep the newest
+  const got=await Promise.all(CAMS_URLS.map(async u=>{try{const r=await fetch(u+(fresh?"?t="+Date.now():""),{cache:fresh?"no-store":"default"});if(r.ok){const j=await r.json();if(j&&Array.isArray(j.cities))return j}}catch(e){}return null}));
+  return got.filter(Boolean).sort((x,y)=>String(y.updated).localeCompare(String(x.updated)))[0]||null;
 }
+// raw GitHub files can be cached for a few minutes, so never let an older list replace a newer one
+const newer=(f,orSame)=>!!(f&&Array.isArray(f.cities)&&(orSame?f.updated>=CFG.updated:f.updated>CFG.updated));
 const allCams=()=>CFG.cities.flatMap(c=>c.cams.map(x=>({...x,city:c.name,tz:c.tz})));
 const fromMine=c=>{const t=c.id.startsWith("tfl:");return{type:t?"tfl":"yt",id:t?"":c.id,tfl:t?c.id.slice(4):"",name:c.label||"",city:"",tz:"Europe/London"}};
 function currentList(){
@@ -345,8 +348,9 @@ async function heal(i,why){
   const sm=wall.querySelectorAll(".cam")[i]?.querySelector(".nosig small");if(sm)sm.textContent="looking for a new live stream…";
   try{
     const fresh=await loadCfg(true);
-    if(fresh){CFG=fresh;const nc=fresh.cities.flatMap(x=>x.cams).find(x=>x.type==="yt"&&x.channel&&x.channel===c.channel&&x.match===c.match);
-      if(nc&&nc.id!==c.id){c.id=nc.id;c.channelId=nc.channelId||c.channelId;reload(i);toast(`CAM ${i+1}: new live stream found`);return}}
+    if(newer(fresh,true))CFG=fresh;
+    const nc=CFG.cities.flatMap(x=>x.cams).find(x=>x.type==="yt"&&x.channel&&x.channel===c.channel&&x.match===c.match);
+    if(nc&&nc.id!==c.id){c.id=nc.id;c.channelId=nc.channelId||c.channelId;reload(i);toast(`CAM ${i+1}: new live stream found`);return}
     // single-camera channels: ask YouTube for whatever is live on the channel now
     if(c.channelId&&!m.viaChannel){m.viaChannel=true;useChannel(i);return}
     if(sm)sm.textContent="stream offline - checking again soon";
@@ -396,7 +400,7 @@ setInterval(()=>{
 let lastRejoin=Date.now();
 setInterval(()=>{if(S.rejoinMin&&Date.now()-lastRejoin>S.rejoinMin*60000){lastRejoin=Date.now();players.forEach((p,i)=>setTimeout(()=>reload(i),i*1500))}},30000);
 // pick up IDs found by the hourly auto-finder
-setInterval(async()=>{const f=await loadCfg(true);if(!f)return;CFG=f;if(S.view.startsWith("city:")){list.forEach((c,i)=>{if(c.type!=="yt")return;const nc=f.cities.flatMap(x=>x.cams).find(x=>x.channel===c.channel&&x.match===c.match&&x.name===c.name);if(nc&&nc.id!==c.id){c.id=nc.id;reload(i)}})}},600000);
+setInterval(async()=>{const f=await loadCfg(true);if(!newer(f,true))return;CFG=f;if(S.view.startsWith("city:")){list.forEach((c,i)=>{if(c.type!=="yt")return;const nc=f.cities.flatMap(x=>x.cams).find(x=>x.channel===c.channel&&x.match===c.match&&x.name===c.name);if(nc&&nc.id!==c.id){c.id=nc.id;reload(i)}})}},600000);
 
 /* ---------- layout ---------- */
 function dims(n){
@@ -598,7 +602,7 @@ window.cctvDebug=()=>players.map((p,i)=>{try{if(p.type==="tfl")return{i,type:"tf
 
 /* ---------- start ---------- */
 build();
-loadCfg(false).then(f=>{if(f&&f.updated!==CFG.updated){CFG=f;if(S.view!=="mine")build();else renderCities()}});
+loadCfg(false).then(f=>{if(newer(f)){CFG=f;if(S.view!=="mine")build();else renderCities()}});
 }
 
 </script>
