@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15T09:20:00Z",
+  "updated": "2026-12-15T09:45:00Z",
   "note": "YouTube cameras: 'channel' + 'match' are used by the hourly auto-finder to keep 'id' pointing at the channel's current live stream.",
   "cities": [
     {
@@ -23,14 +23,18 @@
           "channelId": "UC6qrG3W8SMK0jior2olka3g"
         },
         {
-          "name": "PICCADILLY CIRCUS, W1",
-          "type": "tfl",
-          "tfl": "00001.07450"
+          "name": "LONDON BRIDGE & GOLDEN HINDE, SE1",
+          "type": "yt",
+          "id": "P-NlDyi02LM",
+          "channel": "@BeachLifeCams",
+          "match": "London Bridge"
         },
         {
-          "name": "TRAFALGAR SQUARE, WC2",
-          "type": "tfl",
-          "tfl": "00001.06502"
+          "name": "TOWER BRIDGE, SE1",
+          "type": "yt",
+          "id": "83sCcioKwWk",
+          "channel": "@BeachLifeCams",
+          "match": "Tower Bridge"
         }
       ]
     },
@@ -101,9 +105,38 @@
       ]
     },
     {
-      "name": "Nottingham",
-      "tz": "Europe/London",
-      "cams": []
+      "name": "Tokyo",
+      "tz": "Asia/Tokyo",
+      "cams": [
+        {
+          "name": "SHIBUYA SCRAMBLE CROSSING, SHIBUYA",
+          "type": "yt",
+          "id": "5B4LmH4JbnY",
+          "channel": "@ANNnewsCH",
+          "match": "渋谷スクランブル"
+        },
+        {
+          "name": "CENTER GAI (ABC-MART), SHIBUYA",
+          "type": "yt",
+          "id": "3behx6F6A_U",
+          "channel": "@shibuyatelevision",
+          "match": "センター街"
+        },
+        {
+          "name": "KABUKICHO, SHINJUKU",
+          "type": "yt",
+          "id": "DjdUEyjx8GM",
+          "channel": "@kabukicho-1",
+          "match": "歌舞伎町"
+        },
+        {
+          "name": "OGADO CROSSING, SHINJUKU",
+          "type": "yt",
+          "id": "6dp-bvQ7RWo",
+          "channel": "@livetokyoshinjukulivech5482",
+          "match": "大ガード"
+        }
+      ]
     },
     {
       "name": "New York",
