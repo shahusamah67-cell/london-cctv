@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>London CCTV wall</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;color:#e8e8e8;overflow:hidden;font-family:"VT323",ui-monospace,Menlo,monospace}
+#wall{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:4px;height:100vh;background:#111;padding:4px}
+#wall.solo{grid-template-columns:1fr;grid-template-rows:1fr}
+#wall.solo .cam:not(.big){display:none}
+.cam{position:relative;overflow:hidden;background:#050505;cursor:pointer;border:1px solid #222}
+.cam iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;transform:scale(1.32);transform-origin:center;transition:filter .3s}
+body.bw .cam iframe{filter:grayscale(1) contrast(1.35) brightness(.85) blur(.35px)}
+body.cctv .cam iframe{filter:grayscale(.55) saturate(.6) contrast(1.25) brightness(.88) sepia(.12) blur(.3px)}
+body.night .cam iframe{filter:grayscale(1) brightness(1.1) contrast(1.4) sepia(1) hue-rotate(60deg) saturate(2.2) blur(.4px)}
+.fx{position:absolute;inset:0;pointer-events:none}
+.scan{background:repeating-linear-gradient(to bottom,rgba(0,0,0,.14) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+.bot{display:grid;gap:2px}
+.vig{background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.75) 100%)}
+.roll{background:linear-gradient(to bottom,transparent,rgba(255,255,255,.05) 50%,transparent);height:18%;animation:roll 7s linear infinite}
+@keyframes roll{from{transform:translateY(-120%)}to{transform:translateY(650%)}}
+canvas.noise{opacity:.11;width:100%;height:100%;mix-blend-mode:screen}
+.cam.glitch iframe{transform:scale(1.32) translateX(6px) skewX(2deg);filter:brightness(1.6) contrast(2) grayscale(1)!important}
+.hud{position:absolute;inset:0;pointer-events:none;padding:10px 14px;display:flex;flex-direction:column;justify-content:space-between;font-size:clamp(16px,1.8vw,26px);text-shadow:0 0 2px #000,1px 1px 0 #000;letter-spacing:.04em}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.rec{display:flex;align-items:center;gap:6px;color:#ff3b30}
+.rec i{width:.55em;height:.55em;border-radius:50%;background:#ff3b30;box-shadow:0 0 6px #ff3b30;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.snd{pointer-events:auto;cursor:pointer;background:rgba(0,0,0,.45);border:1px solid #666;color:#ddd;font:inherit;font-size:.8em;padding:0 8px;border-radius:3px}
+.snd.on{border-color:#4cd964;color:#4cd964}
+.loc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px;background:rgba(10,10,10,.85);border:1px solid #333;padding:6px;border-radius:6px;opacity:0;transition:opacity .4s;z-index:10}
+body.ui #bar{opacity:1}
+#bar button{font:inherit;font-size:20px;background:#1b1b1b;color:#ddd;border:1px solid #444;padding:4px 12px;border-radius:4px;cursor:pointer;min-height:40px}
+#bar button:hover,#bar button:focus-visible{border-color:#4cd964;color:#4cd964;outline:none}
+#panel{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;z-index:20}
+#panel.open{display:flex}
+#panel form{background:#111;border:1px solid #444;padding:20px;border-radius:8px;width:min(680px,94vw);display:grid;gap:10px;font-size:20px}
+#panel h2{font-weight:400;font-size:28px}
+#panel .f{display:grid;grid-template-columns:70px 1fr 1fr;gap:6px;align-items:center}
+#panel input{font:16px ui-monospace,Menlo,monospace;background:#000;color:#eee;border:1px solid #444;padding:8px;border-radius:4px;width:100%}
+#panel .act{display:flex;gap:8px;justify-content:flex-end}
+#panel button{font:inherit;background:#1b1b1b;color:#ddd;border:1px solid #555;padding:6px 16px;border-radius:4px;cursor:pointer}
+#panel button.pri{border-color:#4cd964;color:#4cd964}
+@media (max-width:700px){#wall{grid-template-columns:1fr;grid-template-rows:repeat(4,1fr)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="color">
+<div id="wall"></div>
+
+<div id="bar">
+  <button id="bMode" title="Look (M)">Look: Colour</button>
+  <button id="bGrid" title="Back to grid (Esc)">Grid</button>
+  <button id="bFull" title="Fullscreen (F)">Fullscreen</button>
+  <button id="bEdit" title="Change links (E)">Links</button>
+</div>
+
+<div id="panel"><form id="form">
+  <h2>Camera feeds</h2>
+  <div id="fields"></div>
+  <div class="act"><button type="button" id="cancel">Cancel</button><button class="pri" type="submit">Save</button></div>
+</form></div>
+
+<script>
+{
+const DEF=[
+ {url:"https://www.youtube.com/watch?v=PG_o_ENLQVQ",loc:"LONDON - STREET 01"},
+ {url:"https://www.youtube.com/watch?v=W0hB9CXqPAc",loc:"LONDON - STREET 02"},
+ {url:"https://www.youtube.com/watch?v=zMCea32gpmg",loc:"LONDON - STREET 03"},
+ {url:"https://www.youtube.com/watch?v=3nyPER2kzqk",loc:"LONDON - STREET 04"}
+];
+const KEY="london-cctv-feeds";
+let feeds=DEF;
+try{const s=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(s)&&s.length===4)feeds=s}catch(e){}
+
+const idOf=u=>{const m=String(u).match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/);return m?m[1]:(/^[\w-]{11}$/.test(u)?u:"")};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const origin=location.protocol.startsWith("http")?"&origin="+encodeURIComponent(location.origin):"";
+const wall=document.getElementById("wall");
+
+function src(id){
+  const start=Math.floor(Math.random()*90);
+  return `https://www.youtube.com/embed/${id}?autoplay=1&mute=1&controls=0&loop=1&playlist=${id}&modestbranding=1&rel=0&iv_load_policy=3&playsinline=1&disablekb=1&fs=0&start=${start}&enablejsapi=1${origin}`;
+}
+
+function build(){
+  wall.innerHTML=feeds.map((f,i)=>{const id=idOf(f.url);return `
+  <div class="cam" data-i="${i}">
+    ${id?`<iframe src="${src(id)}" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" title="Camera ${i+1}"></iframe>`:""}
+    <canvas class="fx noise" width="160" height="90"></canvas>
+    <div class="fx scan"></div><div class="fx roll" style="animation-delay:-${i*1.7}s"></div><div class="fx vig"></div>
+    <div class="hud">
+      <div class="row"><span>CAM ${String(i+1).padStart(2,"0")}</span><span class="rec"><i></i>REC</span></div>
+      <div class="bot">
+        <div class="row"><span class="loc">${esc(f.loc||"")}</span><span><button class="snd" data-i="${i}">SOUND OFF</button></span></div>
+        <div class="row"><span class="clk"></span><span class="fps">25 FPS</span></div>
+      </div>
+    </div>
+  </div>`}).join("");
+}
+build();
+
+// clocks: London time
+const fmt=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
+function tick(){const t=fmt.format(new Date()).replace(",","");document.querySelectorAll(".clk").forEach(c=>c.textContent=t)}
+tick();setInterval(tick,1000);
+
+// noise
+function noise(){
+  document.querySelectorAll("canvas.noise").forEach(c=>{
+    const x=c.getContext("2d"),d=x.createImageData(c.width,c.height);
+    for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}
+    x.putImageData(d,0,0);
+  });
+}
+const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+noise();if(!still)setInterval(noise,90);
+
+// random glitch
+if(!still)setInterval(()=>{
+  const cams=[...document.querySelectorAll(".cam")];if(!cams.length)return;
+  const c=cams[Math.floor(Math.random()*cams.length)];
+  c.classList.add("glitch");setTimeout(()=>c.classList.remove("glitch"),120+Math.random()*180);
+},4000);
+
+// sound via YouTube iframe API messages
+function cmd(i,func){const f=wall.querySelectorAll(".cam")[i]?.querySelector("iframe");f?.contentWindow?.postMessage(JSON.stringify({event:"command",func,args:[]}),"*")}
+let live=-1;
+function setSound(i){
+  document.querySelectorAll(".snd").forEach((b,j)=>{const on=j===i;b.classList.toggle("on",on);b.textContent=on?"SOUND ON":"SOUND OFF";cmd(j,on?"unMute":"mute");if(on)cmd(j,"playVideo")});
+  live=i;
+}
+
+// solo view
+let solo=-1;
+function show(i){
+  document.querySelectorAll(".cam").forEach((c,j)=>c.classList.toggle("big",j===i));
+  wall.classList.toggle("solo",i>=0);solo=i;
+}
+wall.addEventListener("click",e=>{
+  const s=e.target.closest(".snd");
+  if(s){e.stopPropagation();const i=+s.dataset.i;setSound(live===i?-1:i);return}
+  const c=e.target.closest(".cam");if(!c)return;
+  const i=+c.dataset.i;show(solo===i?-1:i);
+});
+
+// look modes
+const modes=["color","cctv","bw","night"],names={cctv:"CCTV",bw:"B&W",night:"Night vision",color:"Colour"};
+let mi=0;try{mi=Math.max(0,modes.indexOf(localStorage.getItem(KEY+"-mode")))}catch(e){}
+function setMode(){document.body.classList.remove(...modes);document.body.classList.add(modes[mi]);document.getElementById("bMode").textContent="Look: "+names[modes[mi]];try{localStorage.setItem(KEY+"-mode",modes[mi])}catch(e){}}
+setMode();
+document.getElementById("bMode").onclick=()=>{mi=(mi+1)%modes.length;setMode()};
+document.getElementById("bGrid").onclick=()=>show(-1);
+const full=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())?.catch?.(()=>{})};
+document.getElementById("bFull").onclick=full;
+
+// auto-hiding bar
+let hideT;
+function poke(){document.body.classList.add("ui");clearTimeout(hideT);hideT=setTimeout(()=>document.body.classList.remove("ui"),2500)}
+addEventListener("mousemove",poke);addEventListener("touchstart",poke);poke();
+
+// links editor
+const panel=document.getElementById("panel"),fields=document.getElementById("fields");
+function openPanel(){
+  fields.innerHTML=feeds.map((f,i)=>`<div class="f"><span>CAM ${i+1}</span><input name="u${i}" value="${esc(f.url)}" placeholder="YouTube link"><input name="l${i}" value="${esc(f.loc||"")}" placeholder="Label, e.g. OXFORD ST"></div>`).join("");
+  panel.classList.add("open");
+}
+document.getElementById("bEdit").onclick=openPanel;
+document.getElementById("cancel").onclick=()=>panel.classList.remove("open");
+document.getElementById("form").addEventListener("submit",e=>{
+  e.preventDefault();const fd=new FormData(e.target);
+  feeds=[0,1,2,3].map(i=>({url:fd.get("u"+i).trim(),loc:fd.get("l"+i).trim().toUpperCase()}));
+  try{localStorage.setItem(KEY,JSON.stringify(feeds))}catch(err){}
+  panel.classList.remove("open");live=-1;solo=-1;wall.classList.remove("solo");build();tick();noise();
+});
+
+// keyboard
+addEventListener("keydown",e=>{
+  if(panel.classList.contains("open")){if(e.key==="Escape")panel.classList.remove("open");return}
+  if(["1","2","3","4"].includes(e.key)){const i=+e.key-1;show(solo===i?-1:i)}
+  else if(e.key==="Escape")show(-1);
+  else if(e.key.toLowerCase()==="f")full();
+  else if(e.key.toLowerCase()==="m"){mi=(mi+1)%modes.length;setMode()}
+  else if(e.key.toLowerCase()==="e")openPanel();
+});
+}
+</script>
+</body>
+</html>
