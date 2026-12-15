@@ -13,18 +13,20 @@ html,body{height:100%;background:#000;color:#e8e8e8;overflow:hidden;font-family:
 #wall.solo{grid-template-columns:1fr;grid-template-rows:1fr}
 #wall.solo .cam:not(.big){display:none}
 .cam{position:relative;overflow:hidden;background:#050505;cursor:pointer;border:1px solid #222}
-.cam iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;transform:scale(1.32);transform-origin:center;transition:filter .3s}
-body.bw .cam iframe{filter:grayscale(1) contrast(1.35) brightness(.85) blur(.35px)}
-body.cctv .cam iframe{filter:grayscale(.55) saturate(.6) contrast(1.25) brightness(.88) sepia(.12) blur(.3px)}
-body.night .cam iframe{filter:grayscale(1) brightness(1.1) contrast(1.4) sepia(1) hue-rotate(60deg) saturate(2.2) blur(.4px)}
+.cam iframe{position:absolute;left:-14%;top:-14%;width:128%;height:128%;border:0;pointer-events:none;transition:filter .3s}
+body.bw .cam iframe{filter:grayscale(1) contrast(1.2)}
+body.cctv .cam iframe{filter:grayscale(.5) saturate(.7) contrast(1.15)}
+body.night .cam iframe{filter:grayscale(1) brightness(1.1) contrast(1.3) sepia(1) hue-rotate(60deg) saturate(2.2)}
 .fx{position:absolute;inset:0;pointer-events:none}
-.scan{background:repeating-linear-gradient(to bottom,rgba(0,0,0,.14) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+.scan{background:repeating-linear-gradient(to bottom,rgba(0,0,0,.07) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
 .bot{display:grid;gap:2px}
 .vig{background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.75) 100%)}
 .roll{background:linear-gradient(to bottom,transparent,rgba(255,255,255,.05) 50%,transparent);height:18%;animation:roll 7s linear infinite}
 @keyframes roll{from{transform:translateY(-120%)}to{transform:translateY(650%)}}
-canvas.noise{opacity:.11;width:100%;height:100%;mix-blend-mode:screen}
-.cam.glitch iframe{transform:scale(1.32) translateX(6px) skewX(2deg);filter:brightness(1.6) contrast(2) grayscale(1)!important}
+canvas.noise{opacity:.1;width:100%;height:100%;mix-blend-mode:screen;display:none}
+body.grain canvas.noise{display:block}
+body:not(.grain) .roll{display:none}
+.cam.glitch iframe{transform:translateX(6px) skewX(2deg);filter:brightness(1.6) contrast(2) grayscale(1)!important}
 .hud{position:absolute;inset:0;pointer-events:none;padding:10px 14px;display:flex;flex-direction:column;justify-content:space-between;font-size:clamp(16px,1.8vw,26px);text-shadow:0 0 2px #000,1px 1px 0 #000;letter-spacing:.04em}
 .row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .rec{display:flex;align-items:center;gap:6px;color:#ff3b30}
@@ -55,6 +57,7 @@ body.ui #bar{opacity:1}
 
 <div id="bar">
   <button id="bMode" title="Look (M)">Look: Colour</button>
+  <button id="bGrain" title="Grain (G)">Grain: Off</button>
   <button id="bGrid" title="Back to grid (Esc)">Grid</button>
   <button id="bFull" title="Fullscreen (F)">Fullscreen</button>
   <button id="bEdit" title="Change links (E)">Links</button>
@@ -84,8 +87,9 @@ const origin=location.protocol.startsWith("http")?"&origin="+encodeURIComponent(
 const wall=document.getElementById("wall");
 
 function src(id){
+  const q="&vq=hd1080";
   const start=Math.floor(Math.random()*90);
-  return `https://www.youtube.com/embed/${id}?autoplay=1&mute=1&controls=0&loop=1&playlist=${id}&modestbranding=1&rel=0&iv_load_policy=3&playsinline=1&disablekb=1&fs=0&start=${start}&enablejsapi=1${origin}`;
+  return `https://www.youtube.com/embed/${id}?autoplay=1&mute=1&controls=0&loop=1&playlist=${id}&modestbranding=1&rel=0&iv_load_policy=3&playsinline=1&disablekb=1&fs=0&start=${start}&enablejsapi=1${q}${origin}`;
 }
 
 function build(){
@@ -122,7 +126,7 @@ const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
 noise();if(!still)setInterval(noise,90);
 
 // random glitch
-if(!still)setInterval(()=>{
+if(!still)setInterval(()=>{if(!document.body.classList.contains("grain"))return;
   const cams=[...document.querySelectorAll(".cam")];if(!cams.length)return;
   const c=cams[Math.floor(Math.random()*cams.length)];
   c.classList.add("glitch");setTimeout(()=>c.classList.remove("glitch"),120+Math.random()*180);
@@ -156,6 +160,10 @@ function setMode(){document.body.classList.remove(...modes);document.body.classL
 setMode();
 document.getElementById("bMode").onclick=()=>{mi=(mi+1)%modes.length;setMode()};
 document.getElementById("bGrid").onclick=()=>show(-1);
+function setGrain(on){document.body.classList.toggle("grain",on);document.getElementById("bGrain").textContent="Grain: "+(on?"On":"Off");try{localStorage.setItem(KEY+"-grain",on?"1":"0")}catch(e){}}
+let grainOn=false;try{grainOn=localStorage.getItem(KEY+"-grain")==="1"}catch(e){}
+setGrain(grainOn);
+document.getElementById("bGrain").onclick=()=>setGrain(!document.body.classList.contains("grain"));
 const full=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())?.catch?.(()=>{})};
 document.getElementById("bFull").onclick=full;
 
@@ -187,6 +195,7 @@ addEventListener("keydown",e=>{
   else if(e.key.toLowerCase()==="f")full();
   else if(e.key.toLowerCase()==="m"){mi=(mi+1)%modes.length;setMode()}
   else if(e.key.toLowerCase()==="e")openPanel();
+  else if(e.key.toLowerCase()==="g")setGrain(!document.body.classList.contains("grain"));
 });
 }
 </script>
