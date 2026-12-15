@@ -250,7 +250,8 @@ function makePlayers(){
     const pv={autoplay:1,mute:1,controls:0,modestbranding:1,rel:0,iv_load_policy:3,playsinline:1,disablekb:1,fs:0};
     if(location.protocol.startsWith("http"))pv.origin=location.origin;
     players[i]=new YT.Player(el,{videoId:c.id,playerVars:pv,events:{
-      onReady:e=>{e.target.mute();e.target.setVolume(60);e.target.playVideo();try{e.target.setPlaybackQuality("hd1080")}catch(x){}},
+      // loadVideoById joins a live stream at its live edge; the first load sometimes starts far back in the stream's history
+      onReady:e=>{e.target.mute();e.target.setVolume(60);reload(i)},
       onStateChange:e=>{const m=meta[i];if(!m)return;m.state=e.data;
         if(e.data===1){m.down=false;m.since=Date.now();setDown(i,false)}
         if(e.data===0){ // ended: loop recorded videos, rejoin live ones
@@ -265,8 +266,8 @@ function makePlayers(){
 }
 
 function setDown(i,on){wall.querySelectorAll(".cam")[i]?.classList.toggle("down",on)}
-function goLive(i){const p=players[i];if(!p||!p.getDuration)return;if(meta[i]?.noLag){reload(i);return}try{const d=p.getDuration();if(d>0)p.seekTo(d,true);p.playVideo()}catch(e){}}
-function reload(i){const p=players[i];const c=S.cams[i];if(!p||!c)return;try{p.loadVideoById(c.id);if(soundCam!==i)p.mute()}catch(e){}}
+function goLive(i){reload(i)}
+function reload(i){const p=players[i];const c=S.cams[i];if(!p||!c)return;const m=meta[i];if(m){m.base=null;m.loadAt=Date.now()}try{p.loadVideoById(c.id);if(soundCam!==i)p.mute()}catch(e){}}
 
 /* live delay + watchdog */
 setInterval(()=>{
@@ -278,12 +279,11 @@ setInterval(()=>{
     if(m.live===false){b.textContent="VOD";b.className="lag vod"}
     else if(m.live){
       const now=Date.now();
-      // some streams report a time that is not comparable with their duration; if a jump to live
-      // didn't close the gap, stop trusting the number for that camera instead of seeking again
-      if(m.seekAt&&now-m.seekAt>12000){if(lag>30)m.noLag=true;m.seekAt=0}
-      if(m.noLag){b.textContent="LIVE";b.className="lag";return}
-      const late=lag>12;b.textContent=late?`-${Math.round(lag)}s`:"LIVE";b.className="lag"+(late?" late":"");
-      if(S.autoLive&&lag>30&&now-m.born>20000&&!m.seekAt&&now-(m.lastAuto||0)>60000){m.lastAuto=now;m.seekAt=now;goLive(i)}
+      // streams report time on different scales, so measure drift against the gap seen just after joining live
+      if(m.base==null){if(m.state===1&&now-(m.loadAt||0)>5000)m.base=lag;b.textContent="LIVE";b.className="lag";}
+      else{const drift=Math.max(0,lag-m.base),late=drift>12;
+        b.textContent=late?`-${Math.round(drift)}s`:"LIVE";b.className="lag"+(late?" late":"");
+        if(S.autoLive&&drift>30&&now-(m.lastAuto||0)>60000){m.lastAuto=now;reload(i)}}
     }else{b.textContent="…";b.className="lag vod"}
     // watchdog: stuck buffering/unstarted for 25s -> show no signal + reload
     const st=m.state;const camEl=wall.querySelectorAll(".cam")[i];if(m.blocked||!camEl||camEl.classList.contains("hide")){m.since=Date.now();return}
