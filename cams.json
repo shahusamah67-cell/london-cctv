@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17T16:31:55.853Z",
+  "updated": "2026-12-18T00:32:14.139Z",
   "note": "YouTube cameras: 'channel' + 'match' are used by the hourly auto-finder to keep 'id' pointing at the channel's current live stream. Cities with hidden:true are tracked but not shown as city buttons.",
   "cities": [
     {
@@ -166,7 +166,7 @@
         {
           "name": "NOTTING HILL GATE",
           "type": "yt",
-          "id": "PG_o_ENLQVQ",
+          "id": "ZlvzbF_9IDA",
           "channel": "@NottingHillGateCam",
           "match": "Notting Hill",
           "channelId": "UC4-aIBtpNAPqEcMhAyFN6iQ"
