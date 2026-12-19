@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-19T07:51:50.475Z",
+  "updated": "2026-12-19T14:07:39.439Z",
   "note": "YouTube cameras: 'channel' + 'match' are used by the hourly auto-finder to keep 'id' pointing at the channel's current live stream. Cities with hidden:true are tracked but not shown as city buttons.",
   "cities": [
     {
@@ -101,7 +101,7 @@
         {
           "name": "ITAEWON (LIVE WALK), SEOUL",
           "type": "yt",
-          "id": "EhVOnFGMBYA",
+          "id": "QdQrLqurrGk",
           "channel": "@watchersclub",
           "match": "Itaewon",
           "channelId": "UCSkaixM5p8mYuBIdy2J0ZHw"
