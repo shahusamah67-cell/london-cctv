@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-18T22:46:14.216Z",
+  "updated": "2026-12-19T07:51:50.475Z",
   "note": "YouTube cameras: 'channel' + 'match' are used by the hourly auto-finder to keep 'id' pointing at the channel's current live stream. Cities with hidden:true are tracked but not shown as city buttons.",
   "cities": [
     {
@@ -85,7 +85,7 @@
         {
           "name": "HONGDAE STREET, SEOUL",
           "type": "yt",
-          "id": "lYoiW-Xefjs",
+          "id": "XoSWz6DyN-8",
           "channel": "@hongdaelive",
           "match": "Hongdae",
           "channelId": "UC3UpyHYs2n0i5Z1IPJGJfOQ"
@@ -204,7 +204,7 @@
         {
           "name": "DEANSGATE, MANCHESTER CITY CENTRE",
           "type": "yt",
-          "id": "1b6tHkcjjw0",
+          "id": "OCEJWY9ZCZA",
           "channel": "@manchesterukwebcams4303",
           "match": "Manchester",
           "channelId": "UCYDixE4-I_sFX3T2he11ZcA"
