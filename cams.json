@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21T07:17:56.196Z",
+  "updated": "2026-12-21T17:53:38.711Z",
   "note": "YouTube cameras: 'channel' + 'match' are used by the hourly auto-finder to keep 'id' pointing at the channel's current live stream. Cities with hidden:true are tracked but not shown as city buttons.",
   "cities": [
     {
@@ -101,7 +101,7 @@
         {
           "name": "ITAEWON (LIVE WALK), SEOUL",
           "type": "yt",
-          "id": "QdQrLqurrGk",
+          "id": "XxSjrv6B6Cg",
           "channel": "@watchersclub",
           "match": "Itaewon",
           "channelId": "UCSkaixM5p8mYuBIdy2J0ZHw"
@@ -166,7 +166,7 @@
         {
           "name": "NOTTING HILL GATE",
           "type": "yt",
-          "id": "Wl3i3g_7G58",
+          "id": "OK_GKcYNRmE",
           "channel": "@NottingHillGateCam",
           "match": "Notting Hill",
           "channelId": "UC4-aIBtpNAPqEcMhAyFN6iQ"
@@ -204,7 +204,7 @@
         {
           "name": "DEANSGATE, MANCHESTER CITY CENTRE",
           "type": "yt",
-          "id": "XlhN7eOkyqw",
+          "id": "BXwr855gNHk",
           "channel": "@manchesterukwebcams4303",
           "match": "Manchester",
           "channelId": "UCYDixE4-I_sFX3T2he11ZcA"
