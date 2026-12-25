@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-25T03:03:39.126Z",
+  "updated": "2026-12-25T17:43:31.222Z",
   "note": "YouTube cameras: 'channel' + 'match' are used by the hourly auto-finder to keep 'id' pointing at the channel's current live stream. Cities with hidden:true are tracked but not shown as city buttons.",
   "cities": [
     {
@@ -204,7 +204,7 @@
         {
           "name": "DEANSGATE, MANCHESTER CITY CENTRE",
           "type": "yt",
-          "id": "nZER1DFO_W8",
+          "id": "iP_Ysz53AzU",
           "channel": "@manchesterukwebcams4303",
           "match": "Manchester",
           "channelId": "UCYDixE4-I_sFX3T2he11ZcA"
