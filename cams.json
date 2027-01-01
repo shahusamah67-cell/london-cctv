@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-01T08:14:28.431Z",
+  "updated": "2027-01-01T16:42:54.215Z",
   "note": "YouTube cameras: 'channel' + 'match' are used by the hourly auto-finder to keep 'id' pointing at the channel's current live stream. Cities with hidden:true are tracked but not shown as city buttons.",
   "cities": [
     {
@@ -63,7 +63,7 @@
         {
           "name": "SUNSHINE 60-DORI, IKEBUKURO",
           "type": "yt",
-          "id": "l9gQ9r27SSY",
+          "id": "X6N34OZVXcM",
           "channel": "@サンシャイン60通りライブカメラ",
           "match": "サンシャイン60",
           "channelId": "UCEloGRn_GCcr-I_6f5MYJPw"
@@ -204,7 +204,7 @@
         {
           "name": "DEANSGATE, MANCHESTER CITY CENTRE",
           "type": "yt",
-          "id": "BVhjPj2YxE0",
+          "id": "H5fe3nFsmps",
           "channel": "@manchesterukwebcams4303",
           "match": "Manchester",
           "channelId": "UCYDixE4-I_sFX3T2he11ZcA"
